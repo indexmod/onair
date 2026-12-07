@@ -116,10 +116,6 @@ function validUrl(input) {
   }
 }
 
-function displayName(value) {
-  return (value || '').replace(/\p{Lu}{2,}/gu, word => word[0] + word.slice(1).toLowerCase());
-}
-
 function label(index) {
   return String(Math.floor(index / 2)).padStart(2, '0') + (index % 2 ? ':30' : ':00');
 }
@@ -133,7 +129,7 @@ function render() {
   schedule.slots.forEach((slot, index) => {
     const row = document.createElement('li');
     const button = document.createElement('button');
-    const fields = [label(index), displayName(slot.topic || schedule.fallback.topic) || '—', displayName(slot.author)];
+    const fields = [label(index), slot.topic || schedule.fallback.topic || '—', slot.author];
     button.type = 'button';
     button.textContent = fields.filter(Boolean).join(' · ');
     if (current === index) button.setAttribute('aria-current', 'time');

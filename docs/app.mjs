@@ -84,12 +84,8 @@ function message(text = '') {
   status.hidden = !text;
 }
 
-function displayName(value) {
-  return (value || '').replace(/\p{Lu}{2,}/gu, word => word[0] + word.slice(1).toLowerCase());
-}
-
 function renderHeadline(element, value, article) {
-  const title = displayName(value) || '—';
+  const title = value || '—';
   if (!article) {
     if (element.textContent !== title || element.firstElementChild) element.textContent = title;
     return;
@@ -107,7 +103,7 @@ function renderHeadline(element, value, article) {
 function renderPrograms(timestamp) {
   const audibleProgram = activeMedia?.playing && activeMedia.source.program;
   const program = audibleProgram || currentFrame.current;
-  const credit = displayName(program.author);
+  const credit = program.author || '';
   if (author.textContent !== credit) author.textContent = credit;
   renderHeadline(topic, program.topic, articlePage(program.article));
 
