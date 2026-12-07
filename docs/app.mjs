@@ -2,7 +2,7 @@ import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isHls, mediaAt} fro
 import {createYouTubePlayer} from './youtube.mjs?v=7';
 import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=7';
 import {trackListeners} from './listeners.mjs?v=7';
-import {shareHello} from './hello.mjs?v=8';
+import {shareHello} from './hello.mjs?v=9';
 
 const find = id => document.getElementById(id);
 const clockLabel = find('clock');
