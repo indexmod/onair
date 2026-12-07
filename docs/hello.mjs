@@ -26,13 +26,14 @@ export function shareHello(form, {
   }
 
   function render() {
-    if (!dirty && page.activeElement !== input) input.value = shared.text;
+    if (!dirty && (page.activeElement !== input || !shared.text)) input.value = shared.text;
   }
 
   function receive(value) {
     if (!value || typeof value.text !== 'string' || normalizeHello(value.text) !== value.text ||
         !Number.isSafeInteger(value.revision) || value.revision < 0) throw Error();
     if (value.revision >= shared.revision) shared = value;
+    if (shared.revision > 1000000000000 && Date.now() >= shared.revision + 60000) shared = {...shared, text: ''};
     render();
   }
 
@@ -95,7 +96,13 @@ export function shareHello(form, {
   });
 
   refresh();
-  const timer = browser.setInterval(refresh, 5000);
+  const timer = browser.setInterval(() => {
+    if (shared.text && shared.revision > 1000000000000 && Date.now() >= shared.revision + 60000) {
+      shared = {...shared, text: ''};
+      render();
+    }
+    return refresh();
+  }, 5000);
   page.addEventListener('visibilitychange', refresh);
   browser.addEventListener('pageshow', refresh);
   return () => {
