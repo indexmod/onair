@@ -14,7 +14,7 @@ The list uses Europe/Moscow station time, independent of the listener’s displa
 
 Click the public screen to start audio. Programs start on the hour and half-hour. At :28 and :58, the radio plays the four 30-second files listed in `jingles` in [docs/schedule.json](docs/schedule.json). All four entries currently use the Radio Ogonek station ID.
 
-Use **Source URL** for a direct MP3/M4A link or a program page such as YouTube or NHK. The guide links to program pages. Add a direct audio URL for in-station playback of a program represented by a page link. Slots with only a page link use the configured reserve mix for the station audio. The NHK episode at 11:30 Moscow time opens on the NHK site.
+Use **Source URL** for a direct MP3/M4A link or a program page such as YouTube or NHK. The guide links to program pages. Add a direct audio URL for in-station playback of a program represented by a page link. Slots with only a page link use the configured reserve mix for the station audio. The current test schedule has 48 programs on fashion and design. Their titles open the original YouTube pages.
 
 ## Domain
 

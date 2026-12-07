@@ -13,292 +13,388 @@
   ],
   "slots": [
     {
-      "topic": "See Everything",
-      "author": "Kinopoisk",
-      "url": "https://www.youtube.com/watch?v=WabKudmTeY8",
-      "start": 0
+      "topic": "Meet the Judges: Communication Design",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=TehMKdX8t-c",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 64
     },
     {
-      "topic": "See Everything",
-      "author": "Kinopoisk",
-      "url": "https://www.youtube.com/watch?v=WabKudmTeY8",
-      "start": 1800
+      "topic": "Abstract: Paula Scher on Graphic Design",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=LCfBYE97rFk",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 40
     },
     {
-      "topic": "Rehab",
-      "author": "Tomi Boy",
-      "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/00.m4a",
-      "start": 0
+      "topic": "Curating in Focus: Parts of Fashion",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=zSgY35Lhh54",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 54
     },
     {
-      "topic": "Rehab",
-      "author": "Tomi Boy",
-      "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/00.m4a",
-      "start": 1800
+      "topic": "Abstract: Es Devlin on Stage Design",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=jo4aAVjuh2o",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 42
     },
     {
-      "topic": "The Hound of the Baskervilles",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=FO55XSs1guE",
-      "start": 0
+      "topic": "Paula Scher: 25 Years at The Public",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=S8UTGZi5xro",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 57
     },
     {
-      "topic": "The Hound of the Baskervilles",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=FO55XSs1guE",
-      "start": 1800
+      "topic": "Not Typecast: Two Women and Their Typography at Mid-Century",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=npt8DqT4Fbg",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 55
     },
     {
-      "topic": "The Long Farewell",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=KxNiyctaYRQ&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=2",
-      "start": 0
+      "topic": "Alphabet City with Adrian Wilson",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=g4JouLWRJu8",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 59
     },
     {
-      "topic": "The Long Farewell",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=KxNiyctaYRQ&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=2",
-      "start": 1800
+      "topic": "Sam McKnight on Why Fashion Is the Eternal Optimist",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=Vq_UthZT4No",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 35
     },
     {
-      "topic": "Above the Rainbow",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=brlhKlQMo3M&t=6398s",
-      "start": 0
+      "topic": "Shoes A–Z",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=kzo-bDk2IA0",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 48
     },
     {
-      "topic": "Above the Rainbow",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=brlhKlQMo3M&t=6398s",
-      "start": 1800
+      "topic": "Abstract: Ilse Crawford on Interior Design",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=5f7fHHEr_NA",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 41
     },
     {
-      "topic": "Sunday 1/2 7 4",
-      "author": "Studio Ekran",
-      "url": "https://www.youtube.com/watch?v=GiqOClP0f-I",
-      "start": 15
+      "topic": "Color in Indigenous Textiles",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=dQczRk-RXJc",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 42
     },
     {
-      "topic": "Sunday 1/2 7 4",
-      "author": "Studio Ekran",
-      "url": "https://www.youtube.com/watch?v=GiqOClP0f-I",
-      "start": 1815
+      "topic": "Nail Art Customization in Hip Hop Fashion",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=vhAFzykRAdA",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 29
     },
     {
-      "topic": "The Illusion of Choice",
-      "author": "Homo Deus",
-      "url": "https://www.youtube.com/watch?v=-mvVCJccVGs",
-      "start": 0
+      "topic": "Brand Strategy for Designers: How to Get Started",
+      "author": "The Futur",
+      "url": "https://www.youtube.com/watch?v=tgDjT6G5VZo",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 30
     },
     {
-      "topic": "The Illusion of Choice",
-      "author": "Homo Deus",
-      "url": "https://www.youtube.com/watch?v=-mvVCJccVGs",
-      "start": 1800
+      "topic": "Abstract: Bjarke Ingels on Architecture",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=rKeFCd1j5BE",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 44
     },
     {
-      "topic": "The Complete History of the Franchise",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=0wlBAjrTICc",
-      "start": 0
+      "topic": "Fashion Reconstruction: Physical and Digital Paths",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=Ki8NPD3F_9Q",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 43
     },
     {
-      "topic": "The Complete History of the Franchise",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=0wlBAjrTICc",
-      "start": 1800
+      "topic": "Abstract: Ralph Gilles on Automotive Design",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=vzJuhOn3Y58",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 47
     },
     {
-      "topic": "The Kid",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=qwft7lUT_7A",
-      "start": 0
+      "topic": "Marc Jacobs in Conversation with Tim Blanks",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=ImSpLEzvQCE",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 52
     },
     {
-      "topic": "The Kid",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=qwft7lUT_7A",
-      "start": 1800
+      "topic": "Hip Hop Jewelry in a Sociopolitical Context",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=JGTFWPYMBdo",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 28
     },
     {
-      "topic": "Moon Rainbow",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=Luzg5_FNXrY",
-      "start": 25
+      "topic": "Serious Frivolities: The Life and Legacy of Antony Price",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=X6Gbm-Ny-d8",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 38
     },
     {
-      "topic": "Moon Rainbow",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=Luzg5_FNXrY",
-      "start": 1825
+      "topic": "Jessie Ware on Fashion Radio",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=lrITDZStYPg",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 36
     },
     {
-      "topic": "Lacan for Beginners",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=juh38HeIm1g",
-      "start": 15
+      "topic": "The Search for Mies Typography: Branding 900 910 Lake Shore Drive",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=SnKgJ7pfjoc",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 50
     },
     {
-      "topic": "Lacan for Beginners",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=juh38HeIm1g",
-      "start": 1815
+      "topic": "Gabriela Hearst in Conversation with Tim Blanks",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=jU1TXjyr9gs",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 54
     },
     {
-      "topic": "Greeks at Home",
-      "author": "Arche",
-      "url": "https://www.youtube.com/watch?v=oVMQeZCxSvA",
-      "start": 5
+      "topic": "Olivier Rousteing in Conversation with Tim Blanks",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=0S3OQoChSss",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 56
     },
     {
-      "topic": "The New Era of Japanese Modern Design",
-      "author": "NHK WORLD-JAPAN",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131002/",
-      "start": 0
+      "topic": "Abstract: Christoph Niemann on Illustration",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=q_k8fVNzbGU",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 46
     },
     {
-      "topic": "A Forgotten Tune",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=SLPk7uvn4wo",
-      "start": 10
+      "topic": "Joe Corré on Vivienne Westwood, Punk and Seditionaries",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=bqUnaEPFP6g",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 46
     },
     {
-      "topic": "A Forgotten Tune",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=SLPk7uvn4wo",
-      "start": 1810
+      "topic": "Industry Access: Nick Knight and Tom Wandrag, Part 1",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=4sLW29gZlIg",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 32
     },
     {
-      "topic": "Alien",
-      "author": "Elcinema",
-      "url": "https://www.youtube.com/watch?v=j-AVtsdimK0&t=462s",
-      "start": 10
+      "topic": "Abstract: Platon on Photography",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=BDpqt-haLLM",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 43
     },
     {
-      "topic": "Alien",
-      "author": "Elcinema",
-      "url": "https://www.youtube.com/watch?v=j-AVtsdimK0&t=462s",
-      "start": 1810
+      "topic": "Serious Frivolities: From Vogel to Vogue",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=x7aOBP8EEks",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 31
     },
     {
-      "topic": "Metamodernism",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=tRTA1oro0Ow",
-      "start": 0
+      "topic": "Head to Head: Prada Spring/Summer 2027 Womenswear",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=WEEJmeMSZHU",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 32
     },
     {
-      "topic": "Metamodernism",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=tRTA1oro0Ow",
-      "start": 1800
+      "topic": "Information Graphics with Sandra Rendgen and Julius Wiedemann",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=9Pdtl3i4LT4",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 57
     },
     {
-      "topic": "The Lonely Woman",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=C-ZL4H_JRTs",
-      "start": 0
+      "topic": "Person Place Thing with Bobby Martin Jr.",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=QO9gGT0TISo",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 54
     },
     {
-      "topic": "The Lonely Woman",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=C-ZL4H_JRTs",
-      "start": 1800
+      "topic": "Tim’s Take with Dries Van Noten",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=gHgFHYb58FM",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 50
     },
     {
-      "topic": "The Asthenic Syndrome",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=YDb76aekGBY&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=7",
-      "start": 0
+      "topic": "Charles Jeffrey in Conversation with Tim Blanks",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=MvdqeYiQB7Y",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 45
     },
     {
-      "topic": "The Asthenic Syndrome",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=YDb76aekGBY&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=7",
-      "start": 1800
+      "topic": "Tim’s Take with Stephen Jones",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=TC2AuOisxjc",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 51
     },
     {
-      "topic": "Solaris",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=Z9VpT8AyYmY",
-      "start": 0
+      "topic": "Transforming Fashion Education with Ben Barry",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=NccCkQGzqaY",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 30
     },
     {
-      "topic": "Solaris",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=Z9VpT8AyYmY",
-      "start": 1800
+      "topic": "Yu-Chi Lyra Kuo and Nick Knight in Conversation",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=cd03AXWRJPw",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 31
     },
     {
-      "topic": "Entrance to the Labyrinth",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=SwOWMrHAS2o",
-      "start": 30
+      "topic": "Bodies to Wear",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=QnenqPn5gKE",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 48
     },
     {
-      "topic": "Entrance to the Labyrinth",
-      "author": "Aphrodite",
-      "url": "https://www.youtube.com/watch?v=SwOWMrHAS2o",
-      "start": 1830
+      "topic": "Lotus: The Making of a Magazine by and for Asian America",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=d4f3HYKTyno",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 55
     },
     {
-      "topic": "Roadside Picnic",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=vRFhg2Jbfk4",
-      "start": 21
+      "topic": "Abstract: Tinker Hatfield on Footwear Design",
+      "author": "Netflix",
+      "url": "https://www.youtube.com/watch?v=kaSvGVhtszo",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 41
     },
     {
-      "topic": "Roadside Picnic",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=vRFhg2Jbfk4",
-      "start": 1821
+      "topic": "Exploring Language, Politics and Typography with Kelly Walters",
+      "author": "Type Directors Club",
+      "url": "https://www.youtube.com/watch?v=baMAfcuP2kU",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 57
     },
     {
-      "topic": "How to Watch See Everything",
-      "author": "Lie Down After Reading",
-      "url": "https://www.youtube.com/watch?v=8iA4s0eZknA",
-      "start": 10
+      "topic": "The Mondrian Dress",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=8PW7KcDwolI",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 47
     },
     {
-      "topic": "How to Watch See Everything",
-      "author": "Lie Down After Reading",
-      "url": "https://www.youtube.com/watch?v=8iA4s0eZknA",
-      "start": 1810
+      "topic": "Archiving the Maisons",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=AmjEO3bQfPA",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 46
     },
     {
-      "topic": "The Last Spread",
-      "author": "Rubin Litvishko",
-      "url": "https://www.youtube.com/watch?v=jq6GDjglpTw",
-      "start": 600
+      "topic": "Tim’s Take with Rick Owens",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=1_a2guloQBk",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 51
     },
     {
-      "topic": "The Last Spread",
-      "author": "Rubin Litvishko",
-      "url": "https://www.youtube.com/watch?v=jq6GDjglpTw",
-      "start": 2400
+      "topic": "Archiving Hip Hop",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=F6O2HZ0ii0U",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 29
     },
     {
-      "topic": "The Seven Elements",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=D8Q7UTWJCzA&t=766s",
-      "start": 0
+      "topic": "Creativity in the Digital Age with John Galliano and Tim Blanks",
+      "author": "The Business of Fashion",
+      "url": "https://www.youtube.com/watch?v=J5t41SySiP4",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 35
     },
     {
-      "topic": "The Seven Elements",
-      "author": "",
-      "url": "https://www.youtube.com/watch?v=D8Q7UTWJCzA&t=766s",
-      "start": 1800
+      "topic": "Affect and Unravel on the Runway",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=citVkxcop5w",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 43
     },
     {
-      "topic": "There’s No Stopping Now",
-      "author": "Graham",
-      "url": "https://www.youtube.com/watch?v=_40-ryHaDeM&t=2s",
-      "start": 0
+      "topic": "Simon Porte Jacquemus in Conversation with Valerie Steele",
+      "author": "The Museum at FIT",
+      "url": "https://www.youtube.com/watch?v=jp8lIXDt5Bc",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 32
     },
     {
-      "topic": "There’s No Stopping Now",
-      "author": "Graham",
-      "url": "https://www.youtube.com/watch?v=_40-ryHaDeM&t=2s",
-      "start": 1800
+      "topic": "Fashion Film: Breaking the Mould",
+      "author": "SHOWstudio",
+      "url": "https://www.youtube.com/watch?v=0iSfwjp6RN8",
+      "audio": "",
+      "start": 0,
+      "sourceMinutes": 48
     }
   ]
 }
