@@ -396,13 +396,11 @@
       "article": ""
     },
     {
-      "topic": "Design Hunting in Tottori",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101060/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210106020260213001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "topic": "Berlin Street Style",
+      "author": "WOOGIE WORLD",
+      "url": "https://www.youtube.com/watch?v=xvV8DiHhZCw",
+      "article": "https://indexmod.press/woogie-world",
+      "start": 0
     },
     {
       "topic": "Designing for Portability",
