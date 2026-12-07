@@ -224,6 +224,51 @@ function youtubeStart(url) {
   return m ? Number(m[1] || 0)*3600 + Number(m[2] || 0)*60 + Number(m[3] || 0) : 0;
 }
 
+
+async function prepareSchedule(input, settings) {
+  const sources = Array.isArray(input) ? input : input?.links;
+  let value = input;
+  if (Array.isArray(sources)) {
+    if (!sources.length || !settings) throw Error('Load the current schedule before importing links.');
+    value = {...settings, slots: Array.from({length:48}, (_,i) => {
+      const item = sources[i % sources.length];
+      return typeof item === 'string' ? {url:item} : {...item};
+    })};
+  }
+  if (!value || typeof value.timezone !== 'string' || !value.fallback ||
+      !Array.isArray(value.jingles) || value.jingles.length !== 4 ||
+      !Array.isArray(value.slots) || value.slots.length !== 48) throw Error('Expected 48 slots, timezone, fallback and four jingles.');
+  makeClock(value.timezone);
+  if (!validUrl(value.fallback.url) || !value.jingles.every(x => typeof x === 'string' && x.trim())) throw Error('Invalid fallback or jingles.');
+  const slots = await Promise.all(value.slots.map(async (raw,index) => {
+    const slot = typeof raw === 'string' ? {url:raw} : raw;
+    if (!slot || typeof slot !== 'object' || Array.isArray(slot)) throw Error('Invalid slot ' + label(index));
+    const result = {...slot};
+    for (const field of ['url','audio','article','author','topic','originalTitle','userTitle']) {
+      if (result[field] != null && typeof result[field] !== 'string') throw Error('Invalid '+field+' at '+label(index));
+      result[field] = (result[field] || '').trim();
+    }
+    for (const field of ['url','audio','article']) if (result[field] && !validUrl(result[field])) throw Error('Invalid '+field+' at '+label(index));
+    if (result.article && (!['indexmod.press','www.indexmod.press'].includes(validUrl(result.article).hostname) || validUrl(result.article).pathname === '/')) throw Error('Invalid article at '+label(index));
+    result.start = result.start == null ? youtubeStart(result.url) : Number(result.start);
+    if (!Number.isFinite(result.start) || result.start < 0) throw Error('Invalid offset at '+label(index));
+    const id = videoId(result.url);
+    if (id) {
+      if (!result.originalTitle || placeholder(result.originalTitle)) {
+        try { result.originalTitle = await youtubeTitle(result.url); }
+        catch { throw Error('Cannot resolve YouTube title: '+label(index)+' · '+result.url); }
+      }
+      result.userTitle = slot.userTitle ?? (placeholder(result.topic) ? '' : result.topic);
+      result.topic = (result.userTitle || result.originalTitle).slice(0,120);
+    } else if (result.url || result.audio) {
+      if (placeholder(result.topic)) throw Error('Missing program title at '+label(index));
+    }
+    if (result.author.length > 80 || result.userTitle.length > 120 || result.originalTitle.length > 300 || result.topic.length > 120) throw Error('Title or author too long at '+label(index));
+    return result;
+  }));
+  return {...value,slots};
+}
+
 function label(index) {
   return String(Math.floor(index / 2)).padStart(2, '0') + (index % 2 ? ':30' : ':00');
 }
@@ -355,6 +400,10 @@ form.onsubmit = async event => {
   }
   const userTitle = values.get('topic').trim();
   const originalTitle = titlePreview?.url === url ? titlePreview.title : (previous.url === url ? previous.originalTitle || '' : '');
+  if (videoId(url) && (!originalTitle || placeholder(originalTitle))) {
+    find('slot-error').textContent = 'Could not verify the YouTube title. Retry before saving.';
+    return;
+  }
   save({
     ...previous,
     originalTitle, userTitle,
@@ -373,15 +422,20 @@ dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); }
 find('import').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
+  if (busy) return;
+  setBusy(true);
   try {
-    load(JSON.parse(await file.text()));
+    const base = schedule && JSON.stringify(schedule);
+    status.textContent = 'Validating schedule and fetching missing titles…';
+    const prepared = await prepareSchedule(JSON.parse(await file.text()), schedule);
+    load(prepared);
+    if (!draft) draftBase = base || null;
     draft = true;
-    draftBase = null;
     controls();
     status.textContent = online ? 'Draft loaded. Use Publish draft to put it on air.' : 'Draft loaded.';
-  } catch {
-    status.textContent = 'Could not open this schedule.';
-  }
+  } catch (error) {
+    status.textContent = error.message;
+  } finally { setBusy(false); }
   event.target.value = '';
 };
 
@@ -445,7 +499,8 @@ find('publish').onclick = async () => {
   setBusy(true);
   status.textContent = 'Publishing to GitHub…';
   try {
-    baseline = await (await github).publishSchedule(token, baseline, {schedule, message: 'Publish the radio schedule'});
+    const prepared = await prepareSchedule(schedule, schedule);
+    baseline = await (await github).publishSchedule(token, baseline, {schedule: prepared, message: 'Publish the radio schedule'});
     load(structuredClone(baseline.schedule));
     draft = false;
     draftBase = null;
