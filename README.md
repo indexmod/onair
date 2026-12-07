@@ -4,15 +4,11 @@ A 24-hour internet radio station based on [Radio Ogonek](https://github.com/inde
 
 ## Publish and edit
 
-GitHub Pages publishes the `main` branch from `/docs`. Click the top-right corner of the station to open the [schedule editor](https://onair.indexmod.press/admin/).
+GitHub Pages publishes the `main` branch from `/docs`. Click the top-right corner of the station to open the [schedule editor](https://onair.indexmod.press/admin/). Cloudflare Access handles sign-in. While the Access session is valid, the editor opens directly.
 
-1. In [GitHub’s token settings](https://github.com/settings/personal-access-tokens/new), create a fine-grained token for the `indexmod` owner. Select only `onair` and grant **Contents: Read and write**.
-2. Enter the token in the editor and select **Connect GitHub**. The editor keeps the token in memory for the current tab and sends it only to GitHub.
-3. Use **Save** or **Clear slot** to update [docs/schedule.json](docs/schedule.json) immediately. To publish an imported JSON file, use **Open schedule.json**, then **Publish draft**. Use **Download schedule.json** to keep a copy.
+Use **Save** or **Clear slot** to update [docs/schedule.json](docs/schedule.json). Under **Schedule file**, open and publish a JSON file or download a copy. Cloudflare’s Worker writes the JSON with a GitHub token held as a server secret.
 
-The [editor](https://raw.githubusercontent.com/indexmod/onair/main/docs/admin/index.html) can also open a downloaded schedule offline.
-
-The list uses Europe/Moscow station time, independent of the listener’s display timezone. Existing hourly schedules load as two half-hour slots per hour, with the second starting 30 minutes into the original source. Open public pages check the current JSON on GitHub every 20 seconds. A save also sends an immediate refresh signal to other radio tabs in the same browser.
+The schedule uses Europe/Moscow time. Existing hourly schedules load as two half-hour slots per hour, with the second starting 30 minutes into the original source. Open public pages check the current JSON on GitHub every 20 seconds.
 
 ## Playback
 
@@ -22,7 +18,14 @@ Set **Source link** to a YouTube video or a direct media file. For an NHK episod
 
 ## Domain
 
-The station is published by GitHub Pages at [onair.indexmod.press](https://onair.indexmod.press/). Cloudflare manages the subdomain record.
+The station is published by GitHub Pages at [onair.indexmod.press](https://onair.indexmod.press/). A Cloudflare Worker at `onair-api.indexmod.press` serves the editor and listener counts. The listener line groups active playback sessions by Cloudflare’s country code. Multiple tabs in one browser share an anonymous identifier that rotates daily. Stale sessions drop out of the count after 90 seconds.
+
+## Worker setup
+
+1. Deploy with `wrangler deploy`. The configuration provisions the custom domain and D1 binding.
+2. Apply the database migration with `wrangler d1 migrations apply LISTENERS --remote`.
+3. Configure one Cloudflare Access application for `onair-api.indexmod.press/admin/` and `onair-api.indexmod.press/api/editor`. Allow your editor account. Set `ACCESS_TEAM_URL` to the Access team’s HTTPS URL and `ACCESS_AUD` to the application’s audience tag. Leave `/api/listeners` public.
+4. Set `GITHUB_TOKEN` with `wrangler secret put GITHUB_TOKEN` or the Worker’s **Variables and Secrets** settings. Use a fine-grained GitHub token with **Contents → Read and write** for `indexmod/onair` only.
 
 ## Checks
 

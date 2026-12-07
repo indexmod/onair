@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {publishSchedule} from './docs/github-schedule.mjs';
+import {publishSchedule} from './worker/github.mjs';
 
 const initial = JSON.parse(await readFile(new URL('./docs/schedule.json', import.meta.url), 'utf8'));
 

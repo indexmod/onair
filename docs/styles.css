@@ -93,6 +93,11 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
   white-space: nowrap;
   font-size: clamp(11px, 1.3vw, 15px);
 }
+.listeners {
+  margin: 6px auto 0;
+  font-size: clamp(11px, 1.15vw, 14px);
+  overflow-wrap: anywhere;
+}
 @media (max-width: 480px) {
   .lineup { white-space: normal; overflow-wrap: anywhere; }
 }
