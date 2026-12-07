@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://onair-api.indexmod.press; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Indexmod · Schedule</title>
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
   <style>
@@ -40,6 +40,7 @@
   </div>
   <div class="actions">
     <label>Open schedule.json<input id="import" type="file" accept=".json,application/json"></label>
+    <button id="get-titles" type="button">Fill missing YouTube titles</button>
     <button id="export" type="button" disabled>Download schedule.json</button>
     <button id="publish" type="button" hidden>Publish draft</button>
   </div>
@@ -49,6 +50,7 @@
     <form method="dialog" id="form">
       <strong id="slot-time"></strong>
       <label>Topic<input name="topic" maxlength="120"></label>
+      <button id="get-title" type="button">Get YouTube title</button>
       <label>Author<input name="author" maxlength="80"></label>
       <label>Source link<input name="url" type="url" maxlength="2048" placeholder="YouTube clip, NHK episode or direct audio"></label>
       <label>Indexmod article (optional)<input name="article" type="url" maxlength="2048" placeholder="https://indexmod.press/…"></label>
@@ -92,6 +94,8 @@ function controls() {
   find('publish').disabled = Boolean(busy || !token);
   find('import').disabled = Boolean(busy);
   find('clear').disabled = Boolean(busy);
+  find('get-titles').disabled = Boolean(busy);
+  find('get-title').disabled = Boolean(busy);
   form.querySelectorAll('button[value]').forEach(button => { button.disabled = Boolean(busy); });
 }
 
@@ -115,6 +119,73 @@ function validUrl(input) {
     return null;
   }
 }
+
+
+function videoId(value) {
+  const u = validUrl(value);
+  if (!u) return '';
+  const host = u.hostname;
+  const id = host === 'youtu.be' ? u.pathname.split('/')[1] :
+    /^(www\\.|m\\.|music\\.)?youtube\\.com$/.test(host) ?
+      (u.pathname === '/watch' ? u.searchParams.get('v') : u.pathname.split('/')[2]) : '';
+  return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? id : '';
+}
+const titleRequests = new Map();
+async function youtubeTitle(url) {
+  const id = videoId(url);
+  if (!id) return '';
+  if (!titleRequests.has(id)) {
+    titleRequests.set(id, fetch('https://onair-api.indexmod.press/api/youtube-title?id=' + id,
+      {signal: AbortSignal.timeout(10000), credentials: 'omit'}).then(async response => {
+        if (!response.ok) throw Error('Could not get YouTube title.');
+        const data = await response.json();
+        if (typeof data.title !== 'string' || !data.title.trim()) throw Error('No title found.');
+        return data.title;
+      }).catch(error => { titleRequests.delete(id); throw error; }));
+  }
+  return titleRequests.get(id);
+}
+let titleRequest = 0;
+async function fillTitle(force = false) {
+  const url = form.elements.url.value.trim();
+  if (!videoId(url)) return;
+  const topic = form.elements.topic;
+  const before = topic.value;
+  const index = selected;
+  const sequence = ++titleRequest;
+  try {
+    const title = await youtubeTitle(url);
+    if (sequence === titleRequest && dialog.open && selected === index &&
+        form.elements.url.value.trim() === url && topic.value === before &&
+        (force || !before.trim() || /^Program \\d+$/.test(before) || schedule.slots[index].url !== url)) {
+      topic.value = title;
+      find('slot-error').textContent = '';
+    }
+  } catch (error) {
+    if (sequence === titleRequest && dialog.open) find('slot-error').textContent = error.message;
+  }
+}
+form.elements.url.addEventListener('change', () => fillTitle());
+find('get-title').onclick = () => fillTitle(true);
+find('get-titles').onclick = async () => {
+  if (busy || !schedule) return;
+  const base = JSON.stringify(schedule);
+  const updated = structuredClone(schedule);
+  setBusy(true);
+  let count = 0, failed = 0;
+  try {
+    await Promise.all(updated.slots.map(async slot => {
+      if (!videoId(slot.url) || (slot.topic && !/^Program \\d+$/.test(slot.topic))) return;
+      try { slot.topic = await youtubeTitle(slot.url); count++; } catch { failed++; }
+    }));
+    if (count) {
+      if (!draft) draftBase = base;
+      draft = true;
+      load(updated);
+    }
+    status.textContent = count + ' titles filled; ' + failed + ' unavailable. Review and Publish draft.';
+  } finally { setBusy(false); }
+};
 
 function label(index) {
   return String(Math.floor(index / 2)).padStart(2, '0') + (index % 2 ? ':30' : ':00');
@@ -177,6 +248,7 @@ function open(index) {
   }
   find('slot-error').textContent = '';
   dialog.showModal();
+  fillTitle();
 }
 
 async function save(slot, action) {
