@@ -6,10 +6,10 @@
     "author": "Andr-o-Dei"
   },
   "jingles": [
-    "assets/station_id_30s.mp3",
-    "assets/station_id_30s.mp3",
-    "assets/station_id_30s.mp3",
-    "assets/station_id_30s.mp3"
+    "assets/onair-jingle-a.m4a",
+    "assets/onair-jingle-b.m4a",
+    "assets/onair-jingle-a.m4a",
+    "assets/onair-jingle-b.m4a"
   ],
   "slots": [
     {

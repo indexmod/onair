@@ -30,7 +30,7 @@ test('older hourly schedules retain their sources and offsets when opened', () =
   assert.ok(isSchedule(old));
   const migrated = normalizeSchedule(old);
   assert.ok(isSchedule(migrated));
-  assert.deepEqual(migrated.jingles, schedule.jingles);
+  assert.deepEqual(migrated.jingles, Array(4).fill(old.jingle.url));
   assert.equal(migrated.slots[0].start, 5);
   assert.equal(migrated.slots[1].start, 1805);
   assert.equal(migrated.slots[1].url, hour.url);
