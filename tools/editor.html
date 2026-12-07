@@ -24,12 +24,11 @@
     label { display: grid; gap: 3px; margin-block: 10px; }
     :focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
-  <script type="module" src="./editor.mjs"></script>
 </head>
 <body>
   <header>
     <h1>Schedule</h1>
-    <a href="../docs/" target="onair-live">ON AIR</a>
+    <a href="https://indexmod.github.io/onair/" target="onair-live" rel="noopener">ON AIR</a>
   </header>
   <div class="actions">
     <label>Open schedule.json<input id="import" type="file" accept=".json,application/json"></label>
@@ -53,5 +52,132 @@
       </div>
     </form>
   </dialog>
+<script>
+'use strict';
+
+function makeClock(timezone) {
+  const format = new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+  });
+  return () => {
+    const parts = Object.fromEntries(format.formatToParts(new Date()).map(({type, value}) => [type, value]));
+    return {date: [parts.year, parts.month, parts.day].join('-'), hour: Number(parts.hour)};
+  };
+}
+
+const find = id => document.getElementById(id);
+const form = find('form');
+const dialog = find('slot');
+const status = find('status');
+let schedule, clock, selected, lastMark;
+
+function time() {
+  return clock();
+}
+
+function label(hour) {
+  return String(hour).padStart(2, '0') + ':00';
+}
+
+function render() {
+  if (!schedule) return;
+  const {date, hour} = time();
+  lastMark = date + ':' + hour;
+  const root = find('hours');
+  const fragment = document.createDocumentFragment();
+  schedule.hours.forEach((slot, index) => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    const fields = [label(index), slot.topic || schedule.fallback.topic || '—', slot.author];
+    fields.push(slot.reservedOn === date ? 'Booked' : 'Free');
+    button.type = 'button';
+    button.textContent = fields.filter(Boolean).join(' · ');
+    if (hour === index) button.setAttribute('aria-current', 'time');
+    button.onclick = () => open(index);
+    row.append(button);
+    fragment.append(row);
+  });
+  const focused = [...root.querySelectorAll('button')].indexOf(document.activeElement);
+  root.replaceChildren(fragment);
+  if (focused >= 0) root.querySelectorAll('button')[focused].focus({preventScroll: true});
+}
+
+function load(value) {
+  if (typeof value?.timezone !== 'string' || value.hours?.length !== 24 ||
+      !value.hours.every(slot => slot && typeof slot === 'object') || !value.fallback || !value.jingle) {
+    throw Error('Invalid schedule.');
+  }
+  const nextClock = makeClock(value.timezone);
+  schedule = value;
+  clock = nextClock;
+  render();
+  find('export').disabled = false;
+}
+
+function open(hour) {
+  selected = hour;
+  const slot = schedule.hours[hour];
+  find('hour').textContent = label(hour);
+  for (const name of ['topic', 'author', 'url', 'start']) {
+    form.elements[name].value = slot[name] ?? (name === 'start' ? 0 : '');
+  }
+  form.elements.status.value = slot.reservedOn === time().date ? 'booked' : 'free';
+  find('slot-error').textContent = '';
+  dialog.showModal();
+}
+
+function save(slot) {
+  schedule.hours[selected] = slot;
+  dialog.close();
+  render();
+  status.textContent = 'Changes saved in this editor.';
+}
+
+form.onsubmit = event => {
+  if (event.submitter?.value === 'cancel') return;
+  event.preventDefault();
+  const values = new FormData(form);
+  const url = values.get('url').trim();
+  if (url && !url.startsWith('https://')) {
+    find('slot-error').textContent = 'Enter an HTTPS source URL.';
+    return;
+  }
+  save({
+    topic: values.get('topic').trim(),
+    author: values.get('author').trim(),
+    url,
+    start: Number(values.get('start')),
+    reservedOn: values.get('status') === 'booked' ? time().date : ''
+  });
+};
+
+find('clear').onclick = () => save({topic: '', author: '', url: '', start: 0, reservedOn: ''});
+
+find('import').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    load(JSON.parse(await file.text()));
+    status.textContent = '';
+  } catch {
+    status.textContent = 'Could not open this schedule.';
+  }
+};
+
+find('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(schedule, null, 2) + '\n'], {type: 'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'schedule.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+setInterval(() => {
+  if (!schedule) return;
+  const {date, hour} = time();
+  if (lastMark !== date + ':' + hour) render();
+}, 1000);
+</script>
 </body>
 </html>

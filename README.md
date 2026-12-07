@@ -6,13 +6,7 @@ A static 24-hour internet radio station based on [Radio Ogonek](https://github.c
 
 GitHub Pages publishes the `main` branch from `/docs`. Edit [docs/schedule.json](docs/schedule.json) while signed in to GitHub with write access, or use the internal editor to prepare the file. The editor runs in the browser. The GitHub account controls access to publishing.
 
-From the repository root, serve the files locally with a static file server:
-
-```sh
-python3 -m http.server 8080 --bind 127.0.0.1
-```
-
-Open [the schedule editor](http://127.0.0.1:8080/tools/editor.html). Edit an hour, select **Save**, then **Download schedule.json**. Replace `docs/schedule.json` with that file and commit to `main`. **ON AIR** opens the local preview in a separate tab and leaves any existing public stream alone.
+Download [tools/editor.html](https://raw.githubusercontent.com/indexmod/onair/main/tools/editor.html) and [docs/schedule.json](https://raw.githubusercontent.com/indexmod/onair/main/docs/schedule.json). Open the downloaded HTML file in a browser and select the JSON file. Edit an hour, select **Save**, then **Download schedule.json**. Replace `docs/schedule.json` with that file and commit to `main`. **ON AIR** opens the live station in a separate tab.
 
 The list uses Europe/Moscow station time, independent of the listener’s display timezone. A slot marked **Booked** returns to **Free** on the next station date. Its last programmed content stays in rotation until replaced. The station ID occupies the final 30 seconds of each hour. The published page checks for updates once a minute while open, subject to GitHub Pages’ cache.
 
