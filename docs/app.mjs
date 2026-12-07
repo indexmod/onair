@@ -25,7 +25,7 @@ let schedule, clock, signature, guideSlot, guideStartedAt, shownGuide;
 let currentFrame, activeMedia;
 let audioEnabled = false;
 let boundaryTimer, scheduledBoundary;
-let hlsLibrary, refreshRequest;
+let hlsLibrary, refreshRequest, failedProgramKey;
 
 function prepareHls() {
   hlsLibrary ||= import('https://cdn.jsdelivr.net/npm/hls.js@1.7.0/dist/hls.mjs')
@@ -172,6 +172,14 @@ function suspended(attempt) {
 
 function failed(attempt, text = 'Audio unavailable.') {
   if (activeMedia !== attempt) return;
+  if (currentFrame?.kind === 'program' && !attempt?.source.program &&
+      failedProgramKey !== currentFrame.key) {
+    failedProgramKey = currentFrame.key;
+    stopPlayback();
+    applyMedia();
+    renderPrograms(Date.now());
+    return;
+  }
   if (attempt) {
     suspended(attempt);
     attempt.failed = true;
@@ -188,7 +196,9 @@ function requireAudioGesture() {
 
 function applyMedia(seek = false, gesture = false) {
   if (!currentFrame || !audioEnabled) return;
-  const source = mediaAt(currentFrame, schedule.fallback);
+  const source = failedProgramKey === currentFrame.key && currentFrame.kind === 'program'
+    ? mediaAt({...currentFrame, url: '', current: {...currentFrame.current, audio: ''}}, schedule.fallback)
+    : mediaAt(currentFrame, schedule.fallback);
   if (!source) {
     stopPlayback();
     message('Audio unavailable.');
@@ -223,7 +233,7 @@ function applyMedia(seek = false, gesture = false) {
 
   function setPosition() {
     if (activeMedia !== attempt) return;
-    const {start} = mediaAt(currentFrame, schedule.fallback) || source;
+    const start = source.program ? currentFrame.time.elapsed : (mediaAt(currentFrame, schedule.fallback)?.start ?? source.start);
     const duration = player.duration;
     const finite = Number.isFinite(duration) && duration > 0;
     if (finite && !source.program && start >= duration && currentFrame.kind === 'program') {
