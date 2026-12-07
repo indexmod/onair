@@ -1,8 +1,9 @@
 {
   "timezone": "Europe/Moscow",
   "fallback": {
-    "url": "https://www.youtube.com/watch?v=WIWHNmcz-2k&list=RDWIWHNmcz-2k&start_radio=1",
-    "topic": "Music"
+    "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/05.mp3",
+    "topic": "Free Music Archive Vol. 1",
+    "author": "Andr-o-Dei"
   },
   "jingle": {
     "url": "assets/station_id_30s.mp3",
@@ -19,7 +20,7 @@
     {
       "topic": "Rehab",
       "author": "Tomi Boy",
-      "url": "https://radio.indexmod.press/assets/audio/hours/00.m4a",
+      "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/00.m4a",
       "start": 0,
       "reservedOn": ""
     },

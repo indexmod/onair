@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {clockIn, frameAt, isReserved, isSchedule, youtubeId} from './docs/schedule.mjs';
+import {audioAt, clockIn, frameAt, guideAt, isReserved, isSchedule, youtubeId} from './docs/schedule.mjs';
 
 const schedule = JSON.parse(await readFile(new URL('./docs/schedule.json', import.meta.url), 'utf8'));
 const clock = clockIn(schedule.timezone);
@@ -44,4 +44,28 @@ test('recognizes YouTube URLs and rejects lookalike domains', () => {
   assert.equal(youtubeId('https://youtu.be/FO55XSs1guE?t=14'), 'FO55XSs1guE');
   assert.equal(youtubeId('https://youtube.com/shorts/FO55XSs1guE'), 'FO55XSs1guE');
   assert.equal(youtubeId('https://not-youtube.com/?v=FO55XSs1guE'), '');
+});
+
+
+test('guide rotates one program at a time through the following midnight', () => {
+  const started = Date.parse('2026-12-07T20:20:00Z');
+  const guide = age => guideAt(schedule, clock, started + age, started);
+  assert.deepEqual(guide(0), {prefix: 'NOW', time: '23:00', topic: 'There’s No Stopping Now'});
+  assert.deepEqual(guide(4000), {prefix: 'SOON', time: '00:00', topic: 'See Everything'});
+  assert.deepEqual(guide(8000), {prefix: 'LATER', time: '01:00', topic: 'Rehab'});
+  assert.deepEqual(guide(96000), guide(0));
+});
+
+test('audio selection skips video links, prefers a direct alternate, and preserves the jingle', () => {
+  const video = frame('2026-12-07T08:29:45Z');
+  const rehab = frame('2026-12-06T22:01:00Z');
+  const id = frame('2026-12-07T20:59:39.500Z');
+  assert.equal(audioAt(video, schedule.fallback).program, schedule.fallback);
+  assert.equal(audioAt(video, schedule.fallback).start, 1785);
+  assert.equal(audioAt(video, {url: 'https://youtu.be/FO55XSs1guE'}), null);
+  assert.deepEqual(audioAt(rehab, schedule.fallback), {url: schedule.hours[1].url, start: 60});
+  assert.equal(audioAt(rehab, schedule.fallback, true).url, schedule.fallback.url);
+  const alternate = 'https://example.net/direct.mp3';
+  assert.equal(audioAt({...video, current: {...video.current, audio: alternate}}, schedule.fallback).url, alternate);
+  assert.deepEqual(audioAt(id, schedule.fallback), {url: schedule.jingle.url, start: 9.5});
 });

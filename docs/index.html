@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#fff">
   <meta name="description" content="INDEXMOD internet radio station">
   <title>INDEXMOD ON AIR</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="module" src="./app.mjs?v=2"></script>
 </head>
-<body>
+<body data-awaiting-audio>
+  <a class="admin-corner" href="./admin/" aria-label="Schedule administration"></a>
   <main>
     <section class="air" aria-label="INDEXMOD on air">
       <time class="clock" id="clock" aria-label="Station time">--:--:--</time>
@@ -23,15 +24,15 @@
       <div class="program">
         <p id="author" class="author"></p>
         <h1 id="topic">—</h1>
+        <p class="lineup" id="lineup" aria-label="Program guide" hidden>
+          <span id="lineup-prefix"></span>
+          <time id="lineup-time"></time>
+          <span id="lineup-topic"></span>
+        </p>
       </div>
-      <ol class="lineup" id="lineup" aria-label="24-hour schedule" tabindex="0"></ol>
       <p class="status" id="status" role="status" hidden></p>
     </section>
-    <section class="watch" id="watch" aria-label="YouTube player" hidden>
-      <div id="youtube"></div>
-      <button id="back" type="button">ON AIR</button>
-    </section>
   </main>
-  <audio id="audio" preload="auto" playsinline></audio>
+  <audio id="audio" preload="none" playsinline></audio>
 </body>
 </html>

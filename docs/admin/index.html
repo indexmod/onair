@@ -22,6 +22,7 @@
     dialog { width: min(94vw, 520px); max-height: 92vh; padding: 18px; border: 1px solid; color: #000; }
     dialog::backdrop { background: #0004; }
     label { display: grid; gap: 3px; margin-block: 10px; }
+    #video-reference { overflow-wrap: anywhere; font-size: 13px; }
     :focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
 </head>
@@ -33,6 +34,7 @@
   <div class="actions">
     <label>Open schedule.json<input id="import" type="file" accept=".json,application/json"></label>
     <button id="export" type="button" disabled>Download schedule.json</button>
+    <a href="https://github.com/indexmod/onair/edit/main/docs/schedule.json">Edit on GitHub</a>
   </div>
   <p id="status" role="status"></p>
   <ol id="hours"></ol>
@@ -41,7 +43,8 @@
       <strong id="hour"></strong>
       <label>Topic<input name="topic" maxlength="120"></label>
       <label>Author<input name="author" maxlength="80"></label>
-      <label>YouTube or audio URL<input name="url" type="url" maxlength="2048"></label>
+      <label>Direct audio URL<input name="url" type="url" maxlength="2048"></label>
+      <p id="video-reference" hidden></p>
       <label>Start offset (seconds)<input name="start" type="number" step="any" min="0" required></label>
       <label>Status<select name="status"><option value="free">Free</option><option value="booked">Booked</option></select></label>
       <p id="slot-error" role="alert"></p>
@@ -70,6 +73,14 @@ const form = find('form');
 const dialog = find('slot');
 const status = find('status');
 let schedule, clock, selected, lastMark;
+
+function isVideoReference(input) {
+  try {
+    return /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(new URL(input).hostname);
+  } catch {
+    return false;
+  }
+}
 
 function time() {
   return clock();
@@ -118,9 +129,14 @@ function open(hour) {
   selected = hour;
   const slot = schedule.hours[hour];
   find('hour').textContent = label(hour);
-  for (const name of ['topic', 'author', 'url', 'start']) {
+  for (const name of ['topic', 'author', 'start']) {
     form.elements[name].value = slot[name] ?? (name === 'start' ? 0 : '');
   }
+  const video = isVideoReference(slot.url);
+  form.elements.url.value = slot.audio || (video ? '' : slot.url) || '';
+  const reference = find('video-reference');
+  reference.hidden = !video;
+  reference.textContent = video ? 'Video reference: ' + slot.url : '';
   form.elements.status.value = slot.reservedOn === time().date ? 'booked' : 'free';
   find('slot-error').textContent = '';
   dialog.showModal();
@@ -138,14 +154,18 @@ form.onsubmit = event => {
   event.preventDefault();
   const values = new FormData(form);
   const url = values.get('url').trim();
-  if (url && !url.startsWith('https://')) {
-    find('slot-error').textContent = 'Enter an HTTPS source URL.';
+  if (url && (!url.startsWith('https://') || isVideoReference(url))) {
+    find('slot-error').textContent = 'Enter a direct HTTPS audio URL.';
     return;
   }
+  const previous = schedule.hours[selected];
+  const video = isVideoReference(previous.url);
   save({
+    ...previous,
     topic: values.get('topic').trim(),
     author: values.get('author').trim(),
-    url,
+    url: video ? previous.url : url,
+    audio: video && url ? url : undefined,
     start: Number(values.get('start')),
     reservedOn: values.get('status') === 'booked' ? time().date : ''
   });
@@ -172,6 +192,20 @@ find('export').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+
+if (location.protocol !== 'file:') {
+  fetch('../schedule.json', {cache: 'no-cache'})
+    .then(response => {
+      if (!response.ok) throw Error();
+      return response.json();
+    })
+    .then(value => {
+      if (!schedule) load(value);
+    })
+    .catch(() => {
+      if (!schedule) status.textContent = 'Open schedule.json to start editing.';
+    });
+}
 
 setInterval(() => {
   if (!schedule) return;

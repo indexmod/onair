@@ -1,4 +1,4 @@
-import {clockIn, frameAt, isSchedule, programAt, youtubeId} from './schedule.mjs';
+import {audioAt, clockIn, frameAt, guideAt, guidePeriod, isSchedule} from './schedule.mjs?v=2';
 
 const find = id => document.getElementById(id);
 const clockLabel = find('clock');
@@ -6,19 +6,16 @@ const remainingLabel = find('remaining');
 const author = find('author');
 const topic = find('topic');
 const lineup = find('lineup');
+const lineupPrefix = find('lineup-prefix');
+const lineupTime = find('lineup-time');
+const lineupTopic = find('lineup-topic');
 const mercury = find('mercury');
-const sphere = find('sound');
 const status = find('status');
 const audio = find('audio');
-const watch = find('watch');
-const back = find('back');
 
-let schedule, clock, signature, lineupHour;
+let schedule, clock, signature, guideHour, guideStartedAt, shownGuide;
 let currentFrame, activeMedia, fallbackFor;
-let soundAllowed = true;
-let videoRequested = false;
-let videoPlayer, videoReady, videoLoading = false;
-let videoVisible = false;
+let audioEnabled = false;
 
 function shadeHemisphere(canvas) {
   const context = canvas.getContext('2d');
@@ -52,227 +49,126 @@ function message(text = '') {
   status.hidden = !text;
 }
 
-function renderLineup(hour) {
-  const fragment = document.createDocumentFragment();
-  for (let offset = 0; offset < 24; offset++) {
-    const index = (hour + offset) % 24;
-    const label = ['NOW', 'SOON', 'LATER'][offset];
-    const start = String(index).padStart(2, '0') + ':00';
-    const item = document.createElement('li');
-    if (offset === 0) item.setAttribute('aria-current', 'time');
-    if (label) {
-      const prefix = document.createElement('em');
-      prefix.textContent = label;
-      item.append(prefix);
-    }
-    const time = document.createElement('time');
-    time.dateTime = start;
-    time.textContent = start;
-    item.append(time, programAt(schedule, index).topic || '—');
-    fragment.append(item);
+function renderPrograms(timestamp) {
+  const audibleProgram = activeMedia?.playing && activeMedia.source.program;
+  const program = audibleProgram || currentFrame.current;
+  if (author.textContent !== (program.author || '')) author.textContent = program.author || '';
+  if (topic.textContent !== (program.topic || '—')) topic.textContent = program.topic || '—';
+
+  const hour = currentFrame.time.date + ':' + currentFrame.time.hour;
+  if (hour !== guideHour) {
+    guideHour = hour;
+    guideStartedAt = timestamp;
   }
-  lineup.replaceChildren(fragment);
-  lineup.scrollLeft = 0;
+  const elapsed = timestamp - guideStartedAt;
+  // Refresh only when the guide advances or the audible program changes.
+  const key = [hour, Math.floor(elapsed / guidePeriod), program.topic].join(':');
+  if (key === shownGuide) return;
+  shownGuide = key;
+  const entry = guideAt(schedule, clock, timestamp, guideStartedAt, program);
+  lineupPrefix.textContent = entry.prefix;
+  lineupTime.textContent = lineupTime.dateTime = entry.time;
+  lineupTopic.textContent = entry.topic;
+  lineup.hidden = false;
 }
 
-lineup.addEventListener('wheel', event => {
-  if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-  if (lineup.scrollWidth <= lineup.clientWidth) return;
-  event.preventDefault();
-  lineup.scrollLeft += event.deltaY;
-}, {passive: false});
-
-function setWatch(visible, scroll = false) {
-  if (!visible && !watch.hidden && videoReady) videoPlayer.pauseVideo();
-  watch.hidden = !visible;
-  if (!visible) videoVisible = false;
-  if (visible && scroll) watch.scrollIntoView({block: 'center'});
-}
-
-function observeVideo(element) {
-  if (!('IntersectionObserver' in window)) {
-    videoVisible = !watch.hidden;
-    return;
-  }
-  const observer = new IntersectionObserver(([entry]) => {
-    videoVisible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
-    if (videoVisible && !document.hidden) applyMedia();
-    else if (videoReady && activeMedia?.videoId) {
-      videoPlayer.pauseVideo();
-      activeMedia = null;
-    }
-  }, {threshold: [0.5]});
-  observer.observe(element);
-}
-
-function loadVideoPlayer() {
-  if (videoLoading) return;
-  videoLoading = true;
-  window.onYouTubeIframeAPIReady = () => {
-    videoPlayer = new window.YT.Player('youtube', {
-      host: 'https://www.youtube-nocookie.com',
-      playerVars: {origin: location.origin, playsinline: 1, rel: 0},
-      events: {
-        onReady(event) {
-          videoReady = true;
-          event.target.getIframe().title = 'YouTube player';
-          observeVideo(event.target.getIframe());
-          applyMedia();
-        },
-        onStateChange(event) {
-          if (event.data === 0 && activeMedia?.videoId && event.target.getVideoData().video_id === activeMedia.videoId) ended();
-        },
-        onError(event) {
-          if (!activeMedia?.videoId) return;
-          message('YouTube source unavailable (' + event.data + ').');
-          ended();
-        }
-      }
-    });
-  };
-  if (window.YT?.Player) {
-    window.onYouTubeIframeAPIReady();
-    return;
-  }
-  const script = document.createElement('script');
-  script.src = 'https://www.youtube.com/iframe_api';
-  script.onerror = () => {
-    videoLoading = false;
-    message('YouTube is unavailable. Select the hemisphere to retry.');
-    setWatch(false);
-    sphere.scrollIntoView({block: 'center'});
-    script.remove();
-  };
-  document.head.append(script);
-}
-
-function resetAudio() {
+function stopAudio() {
+  activeMedia = null;
   audio.onloadedmetadata = null;
   audio.onerror = null;
   audio.onended = null;
   audio.pause();
 }
 
-function ended() {
-  if (!currentFrame || activeMedia?.frameKey !== currentFrame.key || currentFrame.kind !== 'program') return;
-  if (fallbackFor === currentFrame.key || !currentFrame.fallback || currentFrame.fallback === currentFrame.url) return;
-  fallbackFor = currentFrame.key;
-  applyMedia();
+function sourceEnded(attempt) {
+  if (activeMedia !== attempt) return;
+  if (!attempt.source.program && currentFrame.kind === 'program' &&
+      audioAt(currentFrame, schedule.fallback, true)) {
+    fallbackFor = currentFrame.key;
+    applyMedia();
+  } else {
+    attempt.playing = false;
+    audio.pause();
+    message('Audio unavailable.');
+  }
 }
 
-function applyMedia(gesture = false, seek = false) {
-  if (!currentFrame) return;
-  const onFallback = fallbackFor === currentFrame.key;
-  const url = onFallback ? currentFrame.fallback : currentFrame.url;
-  const start = onFallback ? 0 : currentFrame.start;
-  const key = currentFrame.key + (onFallback ? ':fallback' : '');
-  const videoId = youtubeId(url);
-  if (!url) {
-    if (activeMedia) {
-      resetAudio();
-      setWatch(false);
-      activeMedia = null;
+function applyMedia(seek = false) {
+  if (!currentFrame || !audioEnabled) return;
+  const source = audioAt(currentFrame, schedule.fallback, fallbackFor === currentFrame.key);
+  if (!source) {
+    stopAudio();
+    message('Audio unavailable.');
+    return;
+  }
+  const key = currentFrame.key + ':' + source.url;
+  if (activeMedia?.key === key) {
+    if (seek && !audio.paused && Math.abs(audio.currentTime - source.start) > 3) {
+      activeMedia.setPosition();
     }
     return;
   }
 
-  if (videoId) {
-    if (!videoRequested) return;
-    if (watch.hidden) {
-      setWatch(true, true);
-      if (videoReady) {
-        const rect = videoPlayer.getIframe().getBoundingClientRect();
-        const height = Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top);
-        videoVisible = height >= rect.height / 2;
-      }
-    }
-    loadVideoPlayer();
-    if (!videoReady || !videoVisible || document.hidden) return;
-    if (activeMedia?.key === key && !gesture) {
-      if (seek && !onFallback && videoPlayer.getPlayerState() === 1 &&
-          Math.abs(videoPlayer.getCurrentTime() - start) > 3) videoPlayer.seekTo(start, true);
-      return;
-    }
-    resetAudio();
-    activeMedia = {key, frameKey: currentFrame.key, videoId};
-    videoPlayer.loadVideoById({videoId, startSeconds: start});
-    message();
-    return;
-  }
-
-  if (!watch.hidden) {
-    setWatch(false);
-    window.scrollTo(0, 0);
-  }
-  if (!soundAllowed && !gesture) return;
-  const setPosition = () => {
-    if (activeMedia?.key !== key || onFallback || currentFrame?.key !== activeMedia.frameKey) return;
-    if (Number.isFinite(audio.duration) && currentFrame.start >= audio.duration) {
-      ended();
-      return;
-    }
-    try { audio.currentTime = currentFrame.start; } catch {}
-  };
-  if (activeMedia?.key === key && !gesture) {
-    if (seek && !audio.paused && Math.abs(audio.currentTime - start) > 3) setPosition();
-    return;
-  }
-
-  resetAudio();
-  const attempt = {key, frameKey: currentFrame.key};
+  stopAudio();
+  const attempt = {key, source, playing: false, setPosition};
   activeMedia = attempt;
-  audio.onended = ended;
-  audio.onerror = () => {
+  audio.loop = Boolean(source.program);
+
+  function setPosition() {
     if (activeMedia !== attempt) return;
-    message('Audio source unavailable.');
-    ended();
-  };
-  const absolute = new URL(url, location.href).href;
-  if (audio.src !== absolute || audio.error) {
-    audio.onloadedmetadata = setPosition;
-    audio.src = absolute;
-  } else if (audio.readyState) {
-    if (onFallback) audio.currentTime = 0;
-    else setPosition();
+    const {start} = audioAt(currentFrame, schedule.fallback, fallbackFor === currentFrame.key) || source;
+    const duration = audio.duration;
+    const finite = Number.isFinite(duration) && duration > 0;
+    if (finite && !source.program && start >= duration && currentFrame.kind === 'program') {
+      sourceEnded(attempt);
+      return;
+    }
+    const position = source.program && finite ? start % duration : start;
+    try {
+      if (Math.abs(audio.currentTime - position) > 0.25) audio.currentTime = position;
+    } catch {}
   }
+
+  audio.onloadedmetadata = setPosition;
+  audio.onended = () => sourceEnded(attempt);
+  audio.onerror = () => sourceEnded(attempt);
+  const absolute = new URL(source.url, location.href).href;
+  if (audio.src !== absolute || audio.error) audio.src = absolute;
+  else if (audio.readyState) setPosition();
   if (activeMedia !== attempt) return;
+
   audio.play()?.then(() => {
-    if (activeMedia === attempt) message();
-  }).catch(error => {
     if (activeMedia !== attempt) return;
+    attempt.playing = true;
+    document.body.removeAttribute('data-awaiting-audio');
+    message();
+  }).catch(error => {
+    if (activeMedia !== attempt || error.name === 'AbortError') return;
     if (error.name === 'NotAllowedError') {
-      soundAllowed = false;
-      message('Select the hemisphere to enable audio.');
-    } else if (error.name !== 'AbortError') {
-      message('Audio source unavailable.');
-      ended();
+      audioEnabled = false;
+      stopAudio();
+      document.body.setAttribute('data-awaiting-audio', '');
+      message('Select anywhere to enable audio.');
+    } else {
+      sourceEnded(attempt);
     }
   });
 }
 
-function update(timestamp = Date.now(), seek = false) {
+function update(timestamp = Date.now(), seek = false, gesture = false) {
   if (!schedule) return;
   const frame = frameAt(schedule, clock, timestamp);
   const changed = currentFrame?.key !== frame.key;
   currentFrame = frame;
+  if (changed) {
+    message();
+    stopAudio();
+  }
   if (clockLabel.textContent !== frame.time.text) clockLabel.textContent = frame.time.text;
   if (remainingLabel.textContent !== frame.remaining) remainingLabel.textContent = frame.remaining;
-  if (author.textContent !== (frame.current.author || '')) author.textContent = frame.current.author || '';
-  if (topic.textContent !== (frame.current.topic || '—')) topic.textContent = frame.current.topic || '—';
-  if (lineupHour !== frame.time.hour) {
-    lineupHour = frame.time.hour;
-    renderLineup(lineupHour);
-  }
   mercury.style.left = (2 + 96 * frame.progress) + '%';
-  if (changed || seek) {
-    if (changed) {
-      message();
-      if (activeMedia?.videoId) videoPlayer.pauseVideo();
-      else if (activeMedia) resetAudio();
-      activeMedia = null;
-    }
-    applyMedia(false, seek);
-  }
+  if (changed || seek || gesture) applyMedia(seek);
+  renderPrograms(timestamp);
 }
 
 async function refresh() {
@@ -287,29 +183,18 @@ async function refresh() {
     schedule = next;
     clock = nextClock;
     signature = version;
-    lineupHour = undefined;
-    update();
+    shownGuide = undefined;
+    update(Date.now(), true);
   } catch {
     if (!schedule) message('Schedule unavailable.');
   }
 }
 
-sphere.addEventListener('click', () => {
-  soundAllowed = true;
-  if (!currentFrame) return;
-  const source = fallbackFor === currentFrame.key ? currentFrame.fallback : currentFrame.url;
-  if (youtubeId(source)) videoRequested = true;
-  else if (!audio.paused && activeMedia) return;
-  currentFrame = frameAt(schedule, clock, Date.now());
-  applyMedia(true);
-});
-
-back.addEventListener('click', () => {
-  videoRequested = false;
-  setWatch(false);
-  activeMedia = null;
-  window.scrollTo(0, 0);
-  sphere.focus({preventScroll: true});
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.target.closest('a')) return;
+  audioEnabled = true;
+  if (audio.error) stopAudio();
+  update(Date.now(), false, true);
 });
 
 let lastPaint = 0;
@@ -322,14 +207,9 @@ function animate(timestamp) {
 }
 
 function catchUp() {
-  if (document.hidden && activeMedia?.videoId) {
-    videoPlayer.pauseVideo();
-    activeMedia = null;
-  }
-  if (!document.hidden) {
-    update(Date.now(), true);
-    refresh();
-  }
+  if (document.hidden) return;
+  update(Date.now(), true);
+  refresh();
 }
 
 shadeHemisphere(find('surface'));

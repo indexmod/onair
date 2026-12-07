@@ -57,7 +57,7 @@ export function frameAt(schedule, clock, timestamp) {
   const remaining = Math.max(0, Math.ceil(programEnd - time.elapsed));
   return {
     time, current, next, nextTime, kind, url, start,
-    key: [hourStart, kind, url, onJingle ? programEnd : current.start].join(':'),
+    key: [hourStart, kind, url, onJingle ? programEnd : current.start, onJingle ? '' : current.audio].join(':'),
     fallback: schedule.fallback.url,
     remaining: pad(Math.floor(remaining / 60)) + ':' + pad(remaining % 60),
     progress: Math.max(0, Math.min(1, time.elapsed / programEnd))
@@ -72,4 +72,44 @@ export function isSchedule(value) {
   return typeof value?.timezone === 'string' && Array.isArray(value.hours) &&
     value.hours.length === 24 && value.hours.every(slot => slot && typeof slot === 'object') &&
     value.fallback && value.jingle;
+}
+
+export const guidePeriod = 4000;
+
+export function guideAt(schedule, clock, timestamp, startedAt, nowPlaying) {
+  const now = clock(timestamp);
+  const offset = Math.floor(Math.max(0, timestamp - startedAt) / guidePeriod) % 24;
+  const time = offset === 0 ? now : clock(timestamp + (offset * 3600 - now.elapsed) * 1000 + 1);
+  const program = offset === 0 && nowPlaying ? nowPlaying : programAt(schedule, time.hour);
+  return {
+    prefix: offset === 0 ? 'NOW' : offset === 1 ? 'SOON' : 'LATER',
+    time: pad(time.hour) + ':00',
+    topic: program.topic || '—'
+  };
+}
+
+function directAudio(input) {
+  if (typeof input !== 'string' || !input.trim()) return '';
+  try {
+    const url = new URL(input, 'https://indexmod.github.io/onair/');
+    if (url.protocol !== 'https:' ||
+        /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(url.hostname)) return '';
+    return input;
+  } catch {
+    return '';
+  }
+}
+
+export function audioAt(frame, fallback, skipPrimary = false) {
+  if (frame.kind === 'jingle') {
+    const url = directAudio(frame.url);
+    return url ? {url, start: frame.start} : null;
+  }
+  const url = directAudio(frame.current.audio) || directAudio(frame.url);
+  if (url && !skipPrimary) return {url, start: frame.start};
+  const backup = directAudio(fallback.url);
+  if (backup && backup !== url) {
+    return {url: backup, start: frame.time.elapsed, program: fallback};
+  }
+  return null;
 }
