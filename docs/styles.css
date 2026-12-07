@@ -93,6 +93,30 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
   white-space: nowrap;
   font-size: clamp(11px, 1.3vw, 15px);
 }
+.listeners {
+  margin: 6px auto 0;
+  font-size: clamp(11px, 1.15vw, 14px);
+  overflow-wrap: anywhere;
+}
+.hello { margin: 12px auto 0; cursor: auto; }
+.hello input {
+  display: block;
+  width: 100%;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(12px, 1.3vw, 15px);
+  text-align: center;
+}
+.hello input::placeholder { color: #777; opacity: 1; }
+.hello-hint, .hello-status { display: block; font-size: 11px; }
+.hello-hint { color: #666; visibility: hidden; }
+.hello:focus-within .hello-hint { visibility: visible; }
+.hello-status { margin-top: 4px; }
 @media (max-width: 480px) {
   .lineup { white-space: normal; overflow-wrap: anywhere; }
 }

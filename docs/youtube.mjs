@@ -42,7 +42,7 @@ export function createYouTubePlayer(container, events) {
           const loadedId = target.getVideoData?.()?.video_id;
           if (!currentId || (loadedId && loadedId !== currentId)) return;
           if (data === 1) events.playing();
-          if (data === 0) events.ended();
+          if ([0, 2, 3].includes(data)) events.suspended();
         },
         onError({target}) {
           const loadedId = target.getVideoData?.()?.video_id;

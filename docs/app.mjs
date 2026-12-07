@@ -1,6 +1,8 @@
 import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isHls, mediaAt} from './schedule.mjs?v=5';
-import {createYouTubePlayer} from './youtube.mjs?v=4';
-import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=5';
+import {createYouTubePlayer} from './youtube.mjs?v=7';
+import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=7';
+import {trackListeners} from './listeners.mjs?v=7';
+import {shareHello} from './hello.mjs?v=8';
 
 const find = id => document.getElementById(id);
 const clockLabel = find('clock');
@@ -16,6 +18,8 @@ const status = find('status');
 const audio = find('audio');
 const stream = find('stream');
 const nativeHls = stream.canPlayType('application/vnd.apple.mpegurl');
+const listeners = trackListeners(find('listeners'));
+shareHello(find('hello'));
 
 let schedule, clock, signature, guideSlot, guideStartedAt, shownGuide;
 let currentFrame, activeMedia;
@@ -38,8 +42,8 @@ const youtube = createYouTubePlayer(find('youtube-player'), {
   playing() {
     if (activeMedia?.source.videoId) started(activeMedia);
   },
-  ended() {
-    if (activeMedia?.source.videoId) activeMedia.playing = false;
+  suspended() {
+    if (activeMedia?.source.videoId) suspended(activeMedia);
   },
   error() {
     if (activeMedia?.source.videoId || (!activeMedia && audioEnabled && currentFrame &&
@@ -127,6 +131,7 @@ function renderPrograms(timestamp) {
 function stopPlayback() {
   const previous = activeMedia;
   activeMedia = null;
+  if (previous) listeners.setActive(false);
   if (previous?.source.videoId) {
     youtube.stop();
     return;
@@ -136,6 +141,9 @@ function stopPlayback() {
   player.onloadedmetadata = null;
   player.onerror = null;
   player.onended = null;
+  player.onpause = null;
+  player.onwaiting = null;
+  player.onplaying = null;
   player.pause();
   previous.hls?.destroy();
   if (player === stream) {
@@ -145,16 +153,23 @@ function stopPlayback() {
 }
 
 function started(attempt) {
-  if (activeMedia !== attempt) return;
+  if (!attempt || activeMedia !== attempt || attempt.failed) return;
   attempt.playing = true;
+  listeners.setActive(true);
   document.body.removeAttribute('data-awaiting-audio');
   message();
+}
+
+function suspended(attempt) {
+  if (activeMedia !== attempt || !attempt) return;
+  attempt.playing = false;
+  listeners.setActive(false);
 }
 
 function failed(attempt, text = 'Audio unavailable.') {
   if (activeMedia !== attempt) return;
   if (attempt) {
-    attempt.playing = false;
+    suspended(attempt);
     attempt.failed = true;
   }
   message(text);
@@ -228,7 +243,8 @@ function applyMedia(seek = false, gesture = false) {
   }
 
   player.onloadedmetadata = setPosition;
-  player.onended = () => { if (activeMedia === attempt) attempt.playing = false; };
+  player.onplaying = () => started(attempt);
+  player.onpause = player.onwaiting = player.onended = () => suspended(attempt);
   player.onerror = () => failed(attempt);
   const absolute = new URL(source.url, location.href).href;
   if (hls && !nativeHls) {
@@ -305,7 +321,7 @@ async function refresh(commit) {
 }
 
 document.addEventListener('click', event => {
-  if (event.defaultPrevented || event.target.closest('a')) return;
+  if (event.defaultPrevented || event.target.closest('a, form')) return;
   audioEnabled = true;
   update(Date.now(), false, true);
 });
@@ -326,7 +342,8 @@ function catchUp() {
 }
 
 shadeHemisphere(find('surface'));
-refresh();
+const editorRevision = new URLSearchParams(location.search).get('schedule_revision');
+refresh(/^[a-f0-9]{40}$/.test(editorRevision || '') ? editorRevision : undefined);
 requestAnimationFrame(animate);
 setInterval(refresh, refreshInterval);
 if ('BroadcastChannel' in window) {

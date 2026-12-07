@@ -29,3 +29,11 @@ The station is published by GitHub Pages at [onair.indexmod.press](https://onair
 ```sh
 node --test
 ```
+
+## Listener countries and say hello
+
+Active listeners are grouped by country below the program guide. Playback sends a heartbeat every 30 seconds; multiple tabs in one browser count as one listener. Sessions expire after 90 seconds. Country comes from Cloudflare; IP addresses are not stored in the application database.
+
+The borderless **say hello** field holds one shared phrase. Anyone can replace it with up to 7 words (140 characters) and press Enter, or submit an empty field to clear it. Escape discards a draft. The last phrase is stored in D1 and refreshed every 5 seconds without interrupting an edit.
+
+The public API runs at `onair-api.indexmod.press`. Its D1 binding is `LISTENERS`, database `onair-listeners`. Both SQL migrations in `worker/migrations` are required. The server editor is separate from these public features; its credentials must be configured before using `/admin/`.

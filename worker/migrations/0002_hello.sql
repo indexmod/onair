@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS hello (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  text TEXT NOT NULL DEFAULT '',
+  revision INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT OR IGNORE INTO hello (id, text, revision) VALUES (1, '', 0);
