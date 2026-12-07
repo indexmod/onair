@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff">
+  <meta name="description" content="INDEXMOD internet radio station">
+  <title>INDEXMOD ON AIR</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <section class="air" aria-label="INDEXMOD on air">
+      <time class="clock" id="clock" aria-label="Station time">--:--:--</time>
+      <button class="sphere" id="sound" type="button" aria-label="Enable audio">
+        <span class="breath" aria-hidden="true">
+          <span class="shell"><canvas id="surface" width="288" height="288"></canvas></span>
+          <span class="mercury" id="mercury"></span>
+        </span>
+      </button>
+      <output class="remaining" id="remaining" aria-label="Program time remaining">--:--</output>
+      <div class="program">
+        <p id="author" class="author"></p>
+        <h1 id="topic">—</h1>
+      </div>
+      <ol class="lineup" id="lineup" aria-label="24-hour schedule" tabindex="0"></ol>
+      <p class="status" id="status" role="status" hidden></p>
+    </section>
+    <section class="watch" id="watch" aria-label="YouTube player" hidden>
+      <div id="youtube"></div>
+      <button id="back" type="button">ON AIR</button>
+    </section>
+  </main>
+  <audio id="audio" preload="auto" playsinline></audio>
+</body>
+</html>
