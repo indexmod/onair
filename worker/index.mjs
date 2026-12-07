@@ -170,9 +170,33 @@ async function listeners(request, database) {
   return json({countries: results}, 200, cors);
 }
 
+
+async function youtubeTitle(request) {
+  const origin = request.headers.get('Origin');
+  if (origin && !publicOrigins.has(origin) && origin !== editorOrigin) return json({error: 'Unexpected origin.'}, 403);
+  const cors = origin ? {'Access-Control-Allow-Origin': origin, Vary: 'Origin'} : {};
+  if (request.method !== 'GET') return json({error: 'Method not allowed.'}, 405, cors);
+  const id = new URL(request.url).searchParams.get('id');
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id || '')) return json({error: 'Invalid video ID.'}, 400, cors);
+  const url = new URL('https://www.youtube.com/oembed');
+  url.searchParams.set('url', 'https://www.youtube.com/watch?v=' + id);
+  url.searchParams.set('format', 'json');
+  try {
+    const response = await fetch(url, {signal: AbortSignal.timeout(7000)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (typeof data.title !== 'string' || !data.title.trim()) throw Error();
+    const title = Array.from(data.title.replace(/\\s+/gu, ' ').trim()).slice(0, 120).join('').slice(0,120);
+    return json({title}, 200, cors);
+  } catch {
+    return json({error: 'YouTube title unavailable.'}, 502, cors);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (path === '/api/youtube-title') return youtubeTitle(request);
     if (path === '/api/hello') {
       try {
         return await hello(request, env.LISTENERS);
