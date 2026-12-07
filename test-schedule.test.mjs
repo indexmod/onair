@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {articlePage, clockIn, frameAt, guideAt, isSchedule, mediaAt, normalizeSchedule} from './docs/schedule.mjs';
+import {articlePage, clockIn, frameAt, guideAt, isHls, isSchedule, mediaAt, normalizeSchedule} from './docs/schedule.mjs';
 
 const publishedSchedule = JSON.parse(await readFile(new URL('./docs/schedule.json', import.meta.url), 'utf8'));
 const schedule = {
@@ -122,4 +122,8 @@ test('playback selects YouTube clips and uses reserve music only for empty sourc
   assert.equal(mediaAt(at(3600), schedule.fallback).program, schedule.fallback);
   const audio = 'https://example.net/direct?id=3';
   assert.equal(mediaAt({...youtube, current: {...youtube.current, audio}}, schedule.fallback).url, audio);
+  const stream = 'https://example.net/stream.m3u8';
+  assert.ok(isHls(stream));
+  assert.deepEqual(mediaAt({...externalPage, current: {...externalPage.current, audio: stream}}, schedule.fallback),
+    {url: stream, start: 0});
 });

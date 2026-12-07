@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Indexmod · Schedule</title>
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
   <style>
@@ -11,6 +12,7 @@
     body { margin: 0 auto; padding: 18px; max-width: 760px; }
     h1 { font-size: 22px; }
     header, .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    [hidden] { display: none; }
     button, input, select, a { color: inherit; font: inherit; }
     button, input, select { background: #fff; border: 1px solid; padding: 7px; }
     button { cursor: pointer; }
@@ -31,10 +33,15 @@
     <h1>Schedule</h1>
     <a href="https://onair.indexmod.press/" target="onair-live" rel="noopener">On air</a>
   </header>
+  <div class="actions" id="connection" hidden>
+    <label>GitHub access token<input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+    <button id="connect" type="button">Connect GitHub</button>
+    <button id="reload" type="button" disabled>Reload live schedule</button>
+  </div>
   <div class="actions">
     <label>Open schedule.json<input id="import" type="file" accept=".json,application/json"></label>
     <button id="export" type="button" disabled>Download schedule.json</button>
-    <a href="https://github.com/indexmod/onair/edit/main/docs/schedule.json">Edit on GitHub</a>
+    <button id="publish" type="button" hidden>Publish draft</button>
   </div>
   <p id="status" role="status"></p>
   <ol id="slots"></ol>
@@ -43,9 +50,9 @@
       <strong id="slot-time"></strong>
       <label>Topic<input name="topic" maxlength="120"></label>
       <label>Author<input name="author" maxlength="80"></label>
-      <label>Source link<input name="url" type="url" maxlength="2048" placeholder="YouTube clip or direct audio"></label>
+      <label>Source link<input name="url" type="url" maxlength="2048" placeholder="YouTube clip, NHK episode or direct audio"></label>
       <label>Indexmod article (optional)<input name="article" type="url" maxlength="2048" placeholder="https://indexmod.press/…"></label>
-      <label>Direct audio link (optional)<input name="audio" type="url" maxlength="2048"></label>
+      <label>Direct media link (optional)<input name="audio" type="url" maxlength="2048" placeholder="Audio file or HLS stream"></label>
       <label>Start offset (seconds)<input name="start" type="number" step="any" min="0" required></label>
       <p id="slot-error" role="alert"></p>
       <div class="actions">
@@ -73,6 +80,32 @@ const form = find('form');
 const dialog = find('slot');
 const status = find('status');
 let schedule, clock, selected, lastMark;
+const online = ['onair.indexmod.press', 'indexmod.github.io'].includes(location.hostname);
+const github = online ? import('../github-schedule.mjs?v=5') : null;
+let token, baseline, draft, draftBase, busy;
+
+function controls() {
+  find('connect').disabled = Boolean(busy || token);
+  find('token').disabled = Boolean(busy || token);
+  find('reload').disabled = Boolean(busy || !token);
+  find('publish').hidden = !online || !draft;
+  find('publish').disabled = Boolean(busy || !token);
+  find('import').disabled = Boolean(busy);
+  find('clear').disabled = Boolean(busy);
+  form.querySelectorAll('button[value]').forEach(button => { button.disabled = Boolean(busy); });
+}
+
+function setBusy(value) {
+  busy = value;
+  controls();
+}
+
+function announce(commit) {
+  if (!commit || !('BroadcastChannel' in window)) return;
+  const channel = new BroadcastChannel('indexmod-onair-schedule');
+  channel.postMessage({commit});
+  channel.close();
+}
 
 function validUrl(input) {
   try {
@@ -150,19 +183,44 @@ function open(index) {
   dialog.showModal();
 }
 
-function save(slot) {
-  schedule.slots[selected] = slot;
-  dialog.close();
-  render();
-  status.textContent = 'Changes saved in this editor.';
+async function save(slot, action) {
+  if (busy) return;
+  if (!token || draft) {
+    if (!draft) draftBase = JSON.stringify(schedule);
+    schedule.slots[selected] = slot;
+    draft = true;
+    controls();
+    dialog.close();
+    render();
+    status.textContent = online ? 'Draft updated. Use Publish draft to put it on air.' : 'Draft updated.';
+    return;
+  }
+  find('slot-error').textContent = 'Saving to GitHub…';
+  setBusy(true);
+  try {
+    baseline = await (await github).publishSchedule(token, baseline, {
+      index: selected, slot, message: action + ' the ' + label(selected) + ' radio slot'
+    });
+    load(structuredClone(baseline.schedule));
+    announce(baseline.commit);
+    dialog.close();
+    status.textContent = 'Saved to the live schedule.';
+  } catch (error) {
+    find('slot-error').textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
 }
 
 form.onsubmit = event => {
-  if (event.submitter?.value === 'cancel') return;
   event.preventDefault();
+  if (event.submitter?.value === 'cancel') {
+    dialog.close();
+    return;
+  }
   const values = new FormData(form);
   const url = values.get('url').trim();
-  const audio = values.get('audio').trim();
+  let audio = values.get('audio').trim();
   const article = values.get('article').trim();
   const articleUrl = article && validUrl(article);
   if ([url, audio].some(input => input && !validUrl(input))) {
@@ -179,6 +237,10 @@ form.onsubmit = event => {
     return;
   }
   const {reservedOn, ...previous} = schedule.slots[selected];
+  if (previous.url !== url) {
+    delete previous.sourceMinutes;
+    if (previous.audio === audio && validUrl(audio)?.hostname === 'masterpl.hls.nhkworld.jp') audio = '';
+  }
   save({
     ...previous,
     topic: values.get('topic').trim(),
@@ -187,20 +249,25 @@ form.onsubmit = event => {
     audio: audio || undefined,
     article: articleUrl ? articleUrl.href : '',
     start: Number(values.get('start'))
-  });
+  }, 'Update');
 };
 
-find('clear').onclick = () => save({topic: '', author: '', url: '', article: '', start: 0});
+find('clear').onclick = () => save({topic: '', author: '', url: '', article: '', start: 0}, 'Clear');
+dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 
 find('import').onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
   try {
     load(JSON.parse(await file.text()));
-    status.textContent = '';
+    draft = true;
+    draftBase = null;
+    controls();
+    status.textContent = online ? 'Draft loaded. Use Publish draft to put it on air.' : 'Draft loaded.';
   } catch {
     status.textContent = 'Could not open this schedule.';
   }
+  event.target.value = '';
 };
 
 find('export').onclick = () => {
@@ -212,7 +279,79 @@ find('export').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-if (location.protocol !== 'file:') {
+find('connection').hidden = !online;
+find('connect').onclick = async () => {
+  const input = find('token');
+  const value = input.value.trim();
+  if (!value || busy) return;
+  setBusy(true);
+  status.textContent = 'Connecting to GitHub…';
+  try {
+    const remote = await (await github).readGitHubSchedule(value);
+    baseline = remote;
+    token = value;
+    input.value = '';
+    if (!draft) load(structuredClone(remote.schedule));
+    status.textContent = draft ? 'GitHub connected. Use Publish draft to put it on air.' :
+      'GitHub connected. Changes to cards are saved to the live schedule.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
+};
+
+find('token').addEventListener('keydown', event => {
+  if (event.key === 'Enter') find('connect').click();
+});
+
+find('reload').onclick = async () => {
+  if (busy || (draft && !confirm('Discard this draft and open the live schedule?'))) return;
+  setBusy(true);
+  try {
+    baseline = await (await github).readGitHubSchedule(token);
+    load(structuredClone(baseline.schedule));
+    draft = false;
+    draftBase = null;
+    status.textContent = 'Live schedule loaded.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
+};
+
+find('publish').onclick = async () => {
+  if (busy || !token || !draft) return;
+  if (draftBase && draftBase !== JSON.stringify(baseline.schedule)) {
+    status.textContent = 'The live schedule changed after you opened the editor. Download the draft or reload the live schedule.';
+    return;
+  }
+  setBusy(true);
+  status.textContent = 'Publishing to GitHub…';
+  try {
+    baseline = await (await github).publishSchedule(token, baseline, {schedule, message: 'Publish the radio schedule'});
+    load(structuredClone(baseline.schedule));
+    draft = false;
+    draftBase = null;
+    announce(baseline.commit);
+    status.textContent = 'Saved to the live schedule.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    setBusy(false);
+  }
+};
+
+if (online) {
+  status.textContent = 'Connect GitHub to save changes to the live schedule.';
+  github.then(({readLiveSchedule}) => readLiveSchedule(new URL('../schedule.json', location.href)))
+    .then(value => {
+      if (!schedule) load(value);
+    }).catch(() => {
+      if (!schedule) status.textContent = 'Connect GitHub or open a schedule file.';
+    });
+} else if (location.protocol !== 'file:') {
   fetch('../schedule.json', {cache: 'no-cache'})
     .then(response => {
       if (!response.ok) throw Error();

@@ -113,7 +113,12 @@ function httpsUrl(input, base) {
 function audioUrl(input, explicit = false) {
   const url = httpsUrl(input, 'https://onair.indexmod.press/');
   if (!url || /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(url.hostname)) return '';
-  return explicit || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$/i.test(url.pathname) ? input : '';
+  return explicit || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba|m3u8)$/i.test(url.pathname) ? input : '';
+}
+
+export function isHls(input) {
+  const url = httpsUrl(input, 'https://onair.indexmod.press/');
+  return Boolean(url && /\.m3u8$/i.test(url.pathname));
 }
 
 export function articlePage(input) {

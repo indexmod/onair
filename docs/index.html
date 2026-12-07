@@ -25,7 +25,7 @@
   <meta name="twitter:image" content="https://onair.indexmod.press/assets/onair-preview.png?v=2">
   <meta name="twitter:image:alt" content="A grey sphere on white above the words Indexmod on air">
   <link rel="stylesheet" href="./styles.css?v=4">
-  <script type="module" src="./app.mjs?v=4"></script>
+  <script type="module" src="./app.mjs?v=5"></script>
 </head>
 <body data-awaiting-audio>
   <a class="admin-corner" href="./admin/" aria-label="Schedule administration"></a>
@@ -52,6 +52,7 @@
     </section>
   </main>
   <audio id="audio" preload="none" playsinline></audio>
+  <video id="stream" hidden aria-hidden="true" preload="none" playsinline disablepictureinpicture disableremoteplayback></video>
   <div id="youtube-player" aria-hidden="true" inert></div>
 </body>
 </html>

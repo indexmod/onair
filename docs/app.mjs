@@ -1,5 +1,6 @@
-import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isSchedule, mediaAt, normalizeSchedule} from './schedule.mjs?v=4';
+import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isHls, mediaAt} from './schedule.mjs?v=5';
 import {createYouTubePlayer} from './youtube.mjs?v=4';
+import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=5';
 
 const find = id => document.getElementById(id);
 const clockLabel = find('clock');
@@ -13,11 +14,24 @@ const lineupTopic = find('lineup-topic');
 const mercury = find('mercury');
 const status = find('status');
 const audio = find('audio');
+const stream = find('stream');
+const nativeHls = stream.canPlayType('application/vnd.apple.mpegurl');
 
 let schedule, clock, signature, guideSlot, guideStartedAt, shownGuide;
 let currentFrame, activeMedia;
 let audioEnabled = false;
 let boundaryTimer, scheduledBoundary;
+let hlsLibrary, refreshRequest;
+
+function prepareHls() {
+  hlsLibrary ||= import('https://cdn.jsdelivr.net/npm/hls.js@1.7.0/dist/hls.mjs')
+    .then(({default: Hls}) => Hls)
+    .catch(error => {
+      hlsLibrary = undefined;
+      throw error;
+    });
+  return hlsLibrary;
+}
 
 const youtube = createYouTubePlayer(find('youtube-player'), {
   ready: () => applyMedia(),
@@ -121,10 +135,17 @@ function stopPlayback() {
     youtube.stop();
     return;
   }
-  audio.onloadedmetadata = null;
-  audio.onerror = null;
-  audio.onended = null;
-  audio.pause();
+  const player = previous?.player;
+  if (!player) return;
+  player.onloadedmetadata = null;
+  player.onerror = null;
+  player.onended = null;
+  player.pause();
+  previous.hls?.destroy();
+  if (player === stream) {
+    player.removeAttribute('src');
+    player.load();
+  }
 }
 
 function started(attempt) {
@@ -162,7 +183,7 @@ function applyMedia(seek = false, gesture = false) {
   if (activeMedia?.key === key && !(gesture && activeMedia.failed)) {
     if (seek && activeMedia.playing) {
       if (source.videoId) youtube.sync(source.start);
-      else if (Math.abs(audio.currentTime - source.start) > 3) activeMedia.setPosition();
+      else if (Math.abs(activeMedia.player.currentTime - source.start) > 3) activeMedia.setPosition();
     }
     return;
   }
@@ -179,39 +200,63 @@ function applyMedia(seek = false, gesture = false) {
     return;
   }
 
-  const attempt = {key, source, playing: false, setPosition};
+  const hls = isHls(source.url);
+  const player = hls ? stream : audio;
+  const attempt = {key, source, player, playing: false, setPosition};
   activeMedia = attempt;
-  audio.loop = Boolean(source.program);
+  player.loop = Boolean(source.program);
 
   function setPosition() {
     if (activeMedia !== attempt) return;
     const {start} = mediaAt(currentFrame, schedule.fallback) || source;
-    const duration = audio.duration;
+    const duration = player.duration;
     const finite = Number.isFinite(duration) && duration > 0;
     if (finite && !source.program && start >= duration && currentFrame.kind === 'program') {
-      audio.pause();
+      player.pause();
       failed(attempt, 'This program has ended.');
       return;
     }
     const position = source.program && finite ? start % duration : start;
     try {
-      if (Math.abs(audio.currentTime - position) > 0.25) audio.currentTime = position;
+      if (Math.abs(player.currentTime - position) > 0.25) player.currentTime = position;
     } catch {}
   }
 
-  audio.onloadedmetadata = setPosition;
-  audio.onended = () => { if (activeMedia === attempt) attempt.playing = false; };
-  audio.onerror = () => failed(attempt);
-  const absolute = new URL(source.url, location.href).href;
-  if (audio.src !== absolute || audio.error) audio.src = absolute;
-  else if (audio.readyState) setPosition();
-  if (activeMedia !== attempt || attempt.failed) return;
+  function play() {
+    if (activeMedia !== attempt || attempt.failed) return;
+    player.play()?.then(() => started(attempt)).catch(error => {
+      if (activeMedia !== attempt || attempt.failed || error.name === 'AbortError') return;
+      if (error.name === 'NotAllowedError') requireAudioGesture();
+      else failed(attempt);
+    });
+  }
 
-  audio.play()?.then(() => started(attempt)).catch(error => {
-    if (activeMedia !== attempt || attempt.failed || error.name === 'AbortError') return;
-    if (error.name === 'NotAllowedError') requireAudioGesture();
-    else failed(attempt);
-  });
+  player.onloadedmetadata = setPosition;
+  player.onended = () => { if (activeMedia === attempt) attempt.playing = false; };
+  player.onerror = () => failed(attempt);
+  const absolute = new URL(source.url, location.href).href;
+  if (hls && !nativeHls) {
+    prepareHls().then(Hls => {
+      if (activeMedia !== attempt) return;
+      if (!Hls.isSupported()) {
+        failed(attempt);
+        return;
+      }
+      const position = mediaAt(currentFrame, schedule.fallback)?.start ?? source.start;
+      attempt.hls = new Hls({startPosition: position, startLevel: 0});
+      attempt.hls.autoLevelCapping = 0;
+      attempt.hls.on(Hls.Events.ERROR, (_event, error) => {
+        if (error.fatal) failed(attempt);
+      });
+      attempt.hls.on(Hls.Events.MEDIA_ATTACHED, () => play());
+      attempt.hls.loadSource(absolute);
+      attempt.hls.attachMedia(player);
+    }).catch(() => failed(attempt));
+  } else {
+    if (player.src !== absolute || player.error) player.src = absolute;
+    else if (player.readyState) setPosition();
+    play();
+  }
 }
 
 function scheduleBoundary(endsAt) {
@@ -233,7 +278,9 @@ function update(timestamp = Date.now(), seek = false, gesture = false) {
   if (changed) {
     message();
     stopPlayback();
-    if (mediaAt(frame, schedule.fallback)?.videoId) youtube.prepare();
+    const source = mediaAt(frame, schedule.fallback);
+    if (source?.videoId) youtube.prepare();
+    if (isHls(source?.url) && !nativeHls) prepareHls().catch(() => {});
   }
   if (clockLabel.textContent !== frame.time.text) clockLabel.textContent = frame.time.text;
   if (remainingLabel.textContent !== frame.remaining) remainingLabel.textContent = frame.remaining;
@@ -242,13 +289,12 @@ function update(timestamp = Date.now(), seek = false, gesture = false) {
   renderPrograms(timestamp);
 }
 
-async function refresh() {
+async function refresh(commit) {
+  const request = {};
+  refreshRequest = request;
   try {
-    const response = await fetch('./schedule.json', {cache: 'no-cache'});
-    if (!response.ok) throw Error();
-    const data = await response.json();
-    if (!isSchedule(data)) throw Error();
-    const next = normalizeSchedule(data);
+    const next = await readLiveSchedule(new URL('./schedule.json', location.href), {commit, allowStatic: !schedule});
+    if (refreshRequest !== request) return;
     const version = JSON.stringify(next);
     if (version === signature) return;
     const nextClock = clockIn(next.timezone);
@@ -258,7 +304,7 @@ async function refresh() {
     shownGuide = undefined;
     update(Date.now(), true);
   } catch {
-    if (!schedule) message('Schedule unavailable.');
+    if (!schedule && refreshRequest === request) message('Schedule unavailable.');
   }
 }
 
@@ -286,7 +332,11 @@ function catchUp() {
 shadeHemisphere(find('surface'));
 refresh();
 requestAnimationFrame(animate);
-setInterval(refresh, 60_000);
+setInterval(refresh, refreshInterval);
+if ('BroadcastChannel' in window) {
+  const channel = new BroadcastChannel('indexmod-onair-schedule');
+  channel.onmessage = ({data}) => refresh(data?.commit);
+}
 setInterval(() => update(Date.now(), true), 15_000);
 document.addEventListener('visibilitychange', catchUp);
 window.addEventListener('pageshow', catchUp);

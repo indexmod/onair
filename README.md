@@ -1,20 +1,24 @@
 # Indexmod on air
 
-A static 24-hour internet radio station based on [Radio Ogonek](https://github.com/indexmod/playlist). The public app is in `docs/`. The initial schedule is a copy of the 24 programs in Ogonek’s public feed on 7 December 2026. Program titles and credits are in English, with the original media URLs, start offsets and 30-second station ID.
+A 24-hour internet radio station based on [Radio Ogonek](https://github.com/indexmod/playlist). The public app is in `docs/`. The test rotation fills 48 half-hour slots using 20 episodes of [NHK World-Japan’s Design × Stories](https://www3.nhk.or.jp/nhkworld/en/shows/design_stories/). Each episode airs two or three times, at least eight hours apart. Availability follows NHK’s on-demand archive.
 
 ## Publish and edit
 
-GitHub Pages publishes the `main` branch from `/docs`. Click the top-right corner of the station to open the [schedule editor](https://onair.indexmod.press/admin/). It loads 48 half-hour slots. After editing a slot, save it and download the schedule. Replace [docs/schedule.json](docs/schedule.json) while signed in to GitHub with write access. **Edit on GitHub** opens the same file in GitHub’s editor.
+GitHub Pages publishes the `main` branch from `/docs`. Click the top-right corner of the station to open the [schedule editor](https://onair.indexmod.press/admin/).
+
+1. In [GitHub’s token settings](https://github.com/settings/personal-access-tokens/new), create a fine-grained token for the `indexmod` owner. Select only `onair` and grant **Contents: Read and write**.
+2. Enter the token in the editor and select **Connect GitHub**. The editor keeps the token in memory for the current tab and sends it only to GitHub.
+3. Use **Save** or **Clear slot** to update [docs/schedule.json](docs/schedule.json) immediately. To publish an imported JSON file, use **Open schedule.json**, then **Publish draft**. Use **Download schedule.json** to keep a copy.
 
 The [editor](https://raw.githubusercontent.com/indexmod/onair/main/docs/admin/index.html) can also open a downloaded schedule offline.
 
-The list uses Europe/Moscow station time, independent of the listener’s display timezone. Existing hourly schedules load as two half-hour slots per hour, with the second starting 30 minutes into the original source. The published page checks for updates once a minute while open, subject to GitHub Pages’ cache.
+The list uses Europe/Moscow station time, independent of the listener’s display timezone. Existing hourly schedules load as two half-hour slots per hour, with the second starting 30 minutes into the original source. Open public pages check the current JSON on GitHub every 20 seconds. A save also sends an immediate refresh signal to other radio tabs in the same browser.
 
 ## Playback
 
 Click the public screen to start audio. Programs start on the hour and half-hour. At :28 and :58, the radio plays the four 30-second files listed in `jingles` in [docs/schedule.json](docs/schedule.json). For this test, two Indexmod on air jingles alternate in order A, B, A, B.
 
-Set **Source link** to a YouTube video or a direct audio file. A direct audio link in its own field overrides the source. When a slot has no source, the station plays the reserve mix. For a program based on an encyclopedia article, set **Indexmod article** to its link. Program titles link only to that article.
+Set **Source link** to a YouTube video or a direct media file. For an NHK episode, put its public page in **Source link** and the HLS playlist in **Direct media link**. The direct media link takes precedence. When a slot has no source, the station plays the reserve mix. For a program based on an encyclopedia article, set **Indexmod article** to its link. Program titles link only to that article.
 
 ## Domain
 
