@@ -58,6 +58,10 @@ export function createYouTubePlayer(container, events) {
   return {
     prepare,
     get ready() { return ready; },
+    get title() {
+      const data = player?.getVideoData?.();
+      return currentId && data?.video_id === currentId && typeof data.title === 'string' ? data.title.trim() : '';
+    },
     play(videoId, startSeconds) {
       currentId = videoId;
       player.loadVideoById({videoId, startSeconds});
