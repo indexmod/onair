@@ -1,6 +1,6 @@
 import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isHls, mediaAt} from './schedule.mjs?v=5';
 import {createYouTubePlayer} from './youtube.mjs?v=10';
-import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=7';
+import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=12';
 import {trackListeners} from './listeners.mjs?v=7';
 import {shareHello} from './hello.mjs?v=9';
 

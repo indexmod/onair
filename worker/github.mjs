@@ -55,6 +55,7 @@ export async function publishSchedule(token, baseline, edit) {
     }
     if (equal(latest.schedule, updated)) return latest;
 
+    updated = {...updated, updatedAt: new Date(Math.max(Date.now(), (Date.parse(latest.schedule.updatedAt) || 0) + 1)).toISOString()};
     const json = JSON.stringify(updated, null, 2) + '\n';
     const bytes = new TextEncoder().encode(json);
     const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));

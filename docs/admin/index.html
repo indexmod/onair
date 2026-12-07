@@ -84,7 +84,7 @@ const dialog = find('slot');
 const status = find('status');
 let schedule, clock, selected, lastMark;
 const online = ['onair.indexmod.press', 'indexmod.github.io'].includes(location.hostname);
-const github = online ? import('../github-schedule.mjs?v=5') : null;
+const github = online ? import('../github-schedule.mjs?v=12') : null;
 let token, baseline, draft, draftBase, busy;
 
 function controls() {

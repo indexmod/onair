@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {publishSchedule} from './docs/github-schedule.mjs';
+import {publishSchedule, readLiveSchedule} from './docs/github-schedule.mjs';
 
 const initial = JSON.parse(await readFile(new URL('./docs/schedule.json', import.meta.url), 'utf8'));
 
@@ -26,7 +26,8 @@ test('clearing a card writes the JSON and preserves a concurrent edit in another
       return new Response(null, {status: 409});
     }
     const updated = JSON.parse(Buffer.from(body.content, 'base64').toString('utf8'));
-    assert.deepEqual(updated, {...latest, slots: [cleared, ...latest.slots.slice(1)]});
+    assert.ok(Date.parse(updated.updatedAt) >= Date.parse(latest.updatedAt));
+    assert.deepEqual(updated, {...latest, updatedAt: updated.updatedAt, slots: [cleared, ...latest.slots.slice(1)]});
     return Response.json({content: {sha: 'updated'}, commit: {sha: 'new-commit'}});
   });
   const result = await publishSchedule('example-token', baseline, {index: 0, slot: cleared, message: 'Clear slot'});
@@ -45,4 +46,18 @@ test('a concurrent edit to the same slot is reported and never overwritten', asy
   await assert.rejects(publishSchedule('example-token', {sha: 'original', schedule: initial}, {
     index: 0, slot: {topic: 'My change'}, message: 'Change slot'
   }), /This slot changed on GitHub/);
+});
+
+
+test('a restored Pages schedule wins over an older raw CDN copy and never regresses', async t => {
+  const old = {...initial, updatedAt: '2026-12-07T12:00:00.000Z'};
+  const restored = {...initial, updatedAt: '2026-12-07T13:00:00.000Z'};
+  let staticSchedule = restored, rawSchedule = old;
+  t.mock.method(globalThis, 'fetch', async url => Response.json(
+    new URL(url).hostname === 'raw.githubusercontent.com' ? rawSchedule : staticSchedule));
+  assert.deepEqual(await readLiveSchedule('https://onair.indexmod.press/schedule.json'), restored);
+  staticSchedule = old;
+  assert.deepEqual(await readLiveSchedule('https://onair.indexmod.press/schedule.json'), restored);
+  rawSchedule = {...restored, updatedAt: '2026-12-07T13:01:00.000Z'};
+  assert.deepEqual(await readLiveSchedule('https://onair.indexmod.press/schedule.json'), rawSchedule);
 });

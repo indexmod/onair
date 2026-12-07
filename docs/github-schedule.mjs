@@ -7,19 +7,28 @@ const raw = 'https://raw.githubusercontent.com/' + repo + '/';
 const branch = 'main';
 export const refreshInterval = 20_000;
 
+const revisionOf = value => Date.parse(value.updatedAt) || 0;
+let newestSchedule;
+
 export async function readLiveSchedule(staticUrl, {commit, allowStatic = true} = {}) {
   const isProduction = ['onair.indexmod.press', 'indexmod.github.io'].includes(new URL(staticUrl).hostname);
-  if (isProduction) {
-    const ref = /^[a-f0-9]{40}$/.test(commit || '') ? commit : branch;
-    const version = Math.floor(Date.now() / refreshInterval);
-    try {
-      return await readJson(raw + ref + '/' + file + '?v=' + version, AbortSignal.timeout(4500));
-    } catch (error) {
-      // A stale Pages build must never overwrite a schedule already playing.
-      if (commit || !allowStatic) throw error;
-    }
-  }
-  return readJson(staticUrl, AbortSignal.timeout(4500));
+  if (!isProduction) return readJson(staticUrl, AbortSignal.timeout(4500));
+  const version = Math.floor(Date.now() / refreshInterval);
+  const ref = /^[a-f0-9]{40}$/.test(commit || '') ? commit : branch;
+  const pageUrl = new URL(staticUrl);
+  pageUrl.searchParams.set('v', version);
+  const results = await Promise.allSettled([
+    readJson(raw + ref + '/' + file + '?v=' + version, AbortSignal.timeout(4500)),
+    ...(commit || (!allowStatic && !newestSchedule) ? [] :
+      [readJson(pageUrl, AbortSignal.timeout(4500))])
+  ]);
+  const available = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+  if (!available.length) throw Error('Could not load the schedule.');
+  const selected = available.reduce((best, value) => revisionOf(value) > revisionOf(best) ? value : best);
+  // CDN copies can arrive out of order, including immediately after a restore.
+  if (newestSchedule && revisionOf(newestSchedule) > revisionOf(selected)) return newestSchedule;
+  newestSchedule = selected;
+  return selected;
 }
 
 async function readJson(url, signal) {
@@ -79,6 +88,7 @@ export async function publishSchedule(token, baseline, edit) {
     }
     if (equal(latest.schedule, updated)) return latest;
 
+    updated = {...updated, updatedAt: new Date(Math.max(Date.now(), revisionOf(latest.schedule) + 1)).toISOString()};
     const json = JSON.stringify(updated, null, 2) + '\n';
     const bytes = new TextEncoder().encode(json);
     const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
