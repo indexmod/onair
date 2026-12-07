@@ -1,4 +1,4 @@
-import {articlePage, isSchedule, normalizeSchedule, slotLabel, slotsPerDay} from '../docs/schedule.mjs';
+import {articlePage, slotLabel, slotsPerDay} from '../docs/schedule.mjs';
 import {publishSchedule, readGitHubSchedule, ScheduleConflict} from './github.mjs';
 import {normalizeHello} from '../docs/hello.mjs';
 
@@ -6,7 +6,6 @@ const publicOrigins = new Set(['https://onair.indexmod.press', 'https://indexmod
 const editorOrigin = 'https://onair-api.indexmod.press';
 const leaseSeconds = 90;
 const identifier = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const sha = /^[a-f0-9]{40}$/;
 const noCache = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'};
 
 function json(data, status = 200, headers = {}) {
@@ -104,11 +103,6 @@ async function editor(request, env, path) {
         index: edit.index, previous: edit.previous, slot: edit.slot,
         message: action + ' the ' + slotLabel(edit.index) + ' radio slot'
       }));
-    }
-    if (typeof edit?.sha === 'string' && sha.test(edit.sha) && isSchedule(edit.schedule)) {
-      const schedule = normalizeSchedule(edit.schedule);
-      if (schedule.slots.every(validSlot)) return json(await publishSchedule(env.GITHUB_TOKEN, {sha: edit.sha},
-        {schedule, message: 'Publish the radio schedule'}));
     }
     return json({error: 'The schedule data is invalid.'}, 400);
   } catch (error) {

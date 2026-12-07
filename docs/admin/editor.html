@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indexmod · Schedule</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="https://onair.indexmod.press/assets/favicon.png">
+  <style>
+    :root { font: 16px/1.45 ui-monospace, Consolas, monospace; color: #000; background: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; padding: 18px; max-width: 760px; }
+    h1 { font-size: 22px; }
+    header, .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    [hidden] { display: none; }
+    button, input, select, a { color: inherit; font: inherit; }
+    button, input, select { background: #fff; border: 1px solid; padding: 7px; }
+    button { cursor: pointer; }
+    ol { list-style: none; padding: 0; }
+    li { border-top: 1px solid; }
+    li:last-child { border-bottom: 1px solid; }
+    li button { width: 100%; border: 0; text-align: left; padding: 9px 0; }
+    li button:hover { text-decoration: underline; }
+    li button[aria-current] { font-weight: 700; }
+    dialog { width: min(94vw, 520px); max-height: 92vh; padding: 18px; border: 1px solid; color: #000; }
+    dialog::backdrop { background: #0004; }
+    label { display: grid; gap: 3px; margin-block: 10px; }
+    :focus-visible { outline: 2px solid; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Schedule</h1>
+    <a href="https://onair.indexmod.press/" target="onair-live" rel="noopener">On air</a>
+  </header>
+  <p id="status" role="status"></p>
+  <ol id="slots"></ol>
+  <dialog id="slot">
+    <form method="dialog" id="form">
+      <strong id="slot-time"></strong>
+      <label>Topic<input name="topic" maxlength="120"></label>
+      <label>Author<input name="author" maxlength="80"></label>
+      <label>Source link<input name="url" type="url" maxlength="2048" placeholder="YouTube clip, NHK episode or direct audio"></label>
+      <label>Indexmod article (optional)<input name="article" type="url" maxlength="2048" placeholder="https://indexmod.press/…"></label>
+      <label>Direct media link (optional)<input name="audio" type="url" maxlength="2048" placeholder="Audio file or HLS stream"></label>
+      <label>Start offset (seconds)<input name="start" type="number" step="any" min="0" required></label>
+      <p id="slot-error" role="alert"></p>
+      <div class="actions">
+        <button id="clear" type="button">Clear slot</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+<script>
+'use strict';
+
+function makeClock(timezone) {
+  const format = new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  return () => {
+    const parts = Object.fromEntries(format.formatToParts(new Date()).map(({type, value}) => [type, value]));
+    return Number(parts.hour) * 2 + Math.floor(Number(parts.minute) / 30);
+  };
+}
+
+const find = id => document.getElementById(id);
+const form = find('form');
+const dialog = find('slot');
+const status = find('status');
+let schedule, clock, selected, lastMark;
+
+let saving;
+
+async function requestSchedule(edit) {
+  const options = {cache: 'no-store', signal: AbortSignal.timeout(25_000)};
+  if (edit) {
+    options.method = 'PUT';
+    options.headers = {'Content-Type': 'application/json'};
+    options.body = JSON.stringify(edit);
+  }
+  const response = await fetch('/admin/api', options);
+  if (response.redirected || response.status === 401) throw Error('Reload the editor to sign in again.');
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || 'The schedule is unavailable.');
+  return result;
+}
+
+function controls() {
+  find('clear').disabled = Boolean(saving);
+  form.querySelectorAll('button[value]').forEach(button => { button.disabled = Boolean(saving); });
+}
+
+function setSaving(value) {
+  saving = value;
+  controls();
+}
+
+function showLive(result) {
+  load(result.schedule);
+  if (result.commit) {
+    document.querySelector('header a').href = 'https://onair.indexmod.press/?schedule_revision=' + result.commit;
+  }
+  controls();
+}
+
+function validUrl(input) {
+  try {
+    const url = new URL(input);
+    return url.protocol === 'https:' && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function youtubeUrl(input) {
+  const url = validUrl(input);
+  return url && /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(url.hostname) ? url : null;
+}
+
+async function fillSourceTitle() {
+  const source = form.elements.url.value.trim();
+  const url = youtubeUrl(source);
+  if (!url) return;
+  find('slot-error').textContent = 'Looking up title…';
+  try {
+    const endpoint = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url.href);
+    const response = await fetch(endpoint, {signal: AbortSignal.timeout(8000)});
+    const data = response.ok && await response.json();
+    if (form.elements.url.value.trim() === source && !form.elements.topic.value.trim()) {
+      form.elements.topic.value = String(data?.title || '').slice(0, 120);
+    }
+    find('slot-error').textContent = '';
+  } catch {
+    if (form.elements.url.value.trim() === source && !form.elements.topic.value.trim()) {
+      find('slot-error').textContent = 'Title unavailable. Enter a topic manually.';
+    }
+  }
+}
+
+function label(index) {
+  return String(Math.floor(index / 2)).padStart(2, '0') + (index % 2 ? ':30' : ':00');
+}
+
+function render() {
+  if (!schedule) return;
+  const current = clock();
+  lastMark = current;
+  const root = find('slots');
+  const fragment = document.createDocumentFragment();
+  schedule.slots.forEach((slot, index) => {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    const fields = [label(index), slot.topic || schedule.fallback.topic || '—', slot.author];
+    button.type = 'button';
+    button.textContent = fields.filter(Boolean).join(' · ');
+    if (current === index) button.setAttribute('aria-current', 'time');
+    button.onclick = () => open(index);
+    row.append(button);
+    fragment.append(row);
+  });
+  const focused = [...root.querySelectorAll('button')].indexOf(document.activeElement);
+  root.replaceChildren(fragment);
+  if (focused >= 0) root.querySelectorAll('button')[focused].focus({preventScroll: true});
+}
+
+function load(value) {
+  const validSlots = slots => Array.isArray(slots) && slots.every(slot => slot && typeof slot === 'object');
+  if (typeof value?.timezone !== 'string' || !value.fallback) throw Error('Invalid schedule.');
+  if (validSlots(value.slots) && value.slots.length === 48 &&
+      Array.isArray(value.jingles) && value.jingles.length === 4 &&
+      value.jingles.every(url => typeof url === 'string' && url.length > 0)) {
+    schedule = value;
+  } else if (validSlots(value.hours) && value.hours.length === 24 && value.jingle?.url) {
+    // The editor also runs as a standalone offline HTML file.
+    const {hours, jingle, ...settings} = value;
+    schedule = {
+      ...settings,
+      jingles: Array(4).fill(jingle.url),
+      slots: hours.flatMap(({reservedOn, ...slot}) => [
+        slot,
+        {...slot, start: (Number(slot.start) || 0) + 1800}
+      ])
+    };
+  } else {
+    throw Error('Invalid schedule.');
+  }
+  clock = makeClock(schedule.timezone);
+  render();
+}
+
+function open(index) {
+  selected = index;
+  const slot = schedule.slots[index];
+  find('slot-time').textContent = label(index);
+  for (const name of ['topic', 'author', 'url', 'audio', 'article', 'start']) {
+    form.elements[name].value = slot[name] ?? (name === 'start' ? 0 : '');
+  }
+  find('slot-error').textContent = '';
+  dialog.showModal();
+}
+
+form.elements.url.addEventListener('change', () => {
+  const old = schedule.slots[selected];
+  if (form.elements.url.value.trim() !== (old.url || '')) {
+    if (validUrl(old.audio)?.hostname === 'masterpl.hls.nhkworld.jp') form.elements.audio.value = '';
+    form.elements.topic.value = '';
+  }
+  fillSourceTitle();
+});
+
+async function save(slot) {
+  if (saving) return;
+  find('slot-error').textContent = 'Saving…';
+  setSaving(true);
+  try {
+    showLive(await requestSchedule({index: selected, previous: schedule.slots[selected], slot}));
+    dialog.close();
+    status.textContent = 'Saved to the live schedule.';
+  } catch (error) {
+    find('slot-error').textContent = error.message;
+  } finally {
+    setSaving(false);
+  }
+}
+
+form.onsubmit = event => {
+  event.preventDefault();
+  if (event.submitter?.value === 'cancel') {
+    dialog.close();
+    return;
+  }
+  const values = new FormData(form);
+  const url = values.get('url').trim();
+  let audio = values.get('audio').trim();
+  const article = values.get('article').trim();
+  const articleUrl = article && validUrl(article);
+  if ([url, audio].some(input => input && !validUrl(input))) {
+    find('slot-error').textContent = 'Enter secure links.';
+    return;
+  }
+  if (article && (!articleUrl || !['indexmod.press', 'www.indexmod.press'].includes(articleUrl.hostname) ||
+      articleUrl.port || articleUrl.pathname === '/')) {
+    find('slot-error').textContent = 'Enter a link to an Indexmod article.';
+    return;
+  }
+  if (audio && /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(validUrl(audio).hostname)) {
+    find('slot-error').textContent = 'Put video pages in Source link.';
+    return;
+  }
+  const {reservedOn, sourceMinutes, originalTitle, ...previous} = schedule.slots[selected];
+  if (previous.url !== url && validUrl(previous.audio)?.hostname === 'masterpl.hls.nhkworld.jp') audio = '';
+  save({
+    topic: values.get('topic').trim(),
+    author: values.get('author').trim(),
+    url,
+    audio: audio || undefined,
+    article: articleUrl ? articleUrl.href : '',
+    start: Number(values.get('start'))
+  });
+};
+
+find('clear').onclick = () => save({topic: '', author: '', url: '', article: '', start: 0});
+dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+
+controls();
+requestSchedule().then(showLive).catch(() => {
+  status.textContent = 'Could not load the schedule. Reload the editor to try again.';
+});
+
+setInterval(() => {
+  if (!schedule) return;
+  if (lastMark !== clock()) render();
+}, 1000);
+</script>
+</body>
+</html>
