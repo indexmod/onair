@@ -5,178 +5,300 @@
     "topic": "Free Music Archive Vol. 1",
     "author": "Andr-o-Dei"
   },
-  "jingle": {
-    "url": "assets/station_id_30s.mp3",
-    "duration": 30
-  },
-  "hours": [
+  "jingles": [
+    "assets/station_id_30s.mp3",
+    "assets/station_id_30s.mp3",
+    "assets/station_id_30s.mp3",
+    "assets/station_id_30s.mp3"
+  ],
+  "slots": [
     {
       "topic": "See Everything",
       "author": "Kinopoisk",
       "url": "https://www.youtube.com/watch?v=WabKudmTeY8",
-      "start": 0,
-      "reservedOn": "2026-12-07"
+      "start": 0
+    },
+    {
+      "topic": "See Everything",
+      "author": "Kinopoisk",
+      "url": "https://www.youtube.com/watch?v=WabKudmTeY8",
+      "start": 1800
     },
     {
       "topic": "Rehab",
       "author": "Tomi Boy",
       "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/00.m4a",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "Rehab",
+      "author": "Tomi Boy",
+      "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/00.m4a",
+      "start": 1800
     },
     {
       "topic": "The Hound of the Baskervilles",
       "author": "Aphrodite",
       "url": "https://www.youtube.com/watch?v=FO55XSs1guE",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Hound of the Baskervilles",
+      "author": "Aphrodite",
+      "url": "https://www.youtube.com/watch?v=FO55XSs1guE",
+      "start": 1800
     },
     {
       "topic": "The Long Farewell",
       "author": "Aphrodite",
       "url": "https://www.youtube.com/watch?v=KxNiyctaYRQ&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=2",
-      "start": 0,
-      "reservedOn": "2026-12-07"
+      "start": 0
+    },
+    {
+      "topic": "The Long Farewell",
+      "author": "Aphrodite",
+      "url": "https://www.youtube.com/watch?v=KxNiyctaYRQ&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=2",
+      "start": 1800
     },
     {
       "topic": "Above the Rainbow",
       "author": "",
       "url": "https://www.youtube.com/watch?v=brlhKlQMo3M&t=6398s",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "Above the Rainbow",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=brlhKlQMo3M&t=6398s",
+      "start": 1800
     },
     {
       "topic": "Sunday 1/2 7 4",
       "author": "Studio Ekran",
       "url": "https://www.youtube.com/watch?v=GiqOClP0f-I",
-      "start": 15,
-      "reservedOn": "2026-12-07"
+      "start": 15
+    },
+    {
+      "topic": "Sunday 1/2 7 4",
+      "author": "Studio Ekran",
+      "url": "https://www.youtube.com/watch?v=GiqOClP0f-I",
+      "start": 1815
     },
     {
       "topic": "The Illusion of Choice",
       "author": "Homo Deus",
       "url": "https://www.youtube.com/watch?v=-mvVCJccVGs",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Illusion of Choice",
+      "author": "Homo Deus",
+      "url": "https://www.youtube.com/watch?v=-mvVCJccVGs",
+      "start": 1800
     },
     {
       "topic": "The Complete History of the Franchise",
       "author": "",
       "url": "https://www.youtube.com/watch?v=0wlBAjrTICc",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Complete History of the Franchise",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=0wlBAjrTICc",
+      "start": 1800
     },
     {
       "topic": "The Kid",
       "author": "",
       "url": "https://www.youtube.com/watch?v=qwft7lUT_7A",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Kid",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=qwft7lUT_7A",
+      "start": 1800
     },
     {
       "topic": "Moon Rainbow",
       "author": "",
       "url": "https://www.youtube.com/watch?v=Luzg5_FNXrY",
-      "start": 25,
-      "reservedOn": ""
+      "start": 25
+    },
+    {
+      "topic": "Moon Rainbow",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=Luzg5_FNXrY",
+      "start": 1825
     },
     {
       "topic": "Lacan for Beginners",
       "author": "",
       "url": "https://www.youtube.com/watch?v=juh38HeIm1g",
-      "start": 15,
-      "reservedOn": ""
+      "start": 15
+    },
+    {
+      "topic": "Lacan for Beginners",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=juh38HeIm1g",
+      "start": 1815
     },
     {
       "topic": "Greeks at Home",
       "author": "Arche",
       "url": "https://www.youtube.com/watch?v=oVMQeZCxSvA",
-      "start": 5,
-      "reservedOn": "2026-12-07"
+      "start": 5
+    },
+    {
+      "topic": "The New Era of Japanese Modern Design",
+      "author": "NHK WORLD-JAPAN",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131002/",
+      "start": 0
     },
     {
       "topic": "A Forgotten Tune",
       "author": "",
       "url": "https://www.youtube.com/watch?v=SLPk7uvn4wo",
-      "start": 10,
-      "reservedOn": ""
+      "start": 10
+    },
+    {
+      "topic": "A Forgotten Tune",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=SLPk7uvn4wo",
+      "start": 1810
     },
     {
       "topic": "Alien",
       "author": "Elcinema",
       "url": "https://www.youtube.com/watch?v=j-AVtsdimK0&t=462s",
-      "start": 10,
-      "reservedOn": "2026-12-07"
+      "start": 10
+    },
+    {
+      "topic": "Alien",
+      "author": "Elcinema",
+      "url": "https://www.youtube.com/watch?v=j-AVtsdimK0&t=462s",
+      "start": 1810
     },
     {
       "topic": "Metamodernism",
       "author": "Aphrodite",
       "url": "https://www.youtube.com/watch?v=tRTA1oro0Ow",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "Metamodernism",
+      "author": "Aphrodite",
+      "url": "https://www.youtube.com/watch?v=tRTA1oro0Ow",
+      "start": 1800
     },
     {
       "topic": "The Lonely Woman",
       "author": "",
       "url": "https://www.youtube.com/watch?v=C-ZL4H_JRTs",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Lonely Woman",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=C-ZL4H_JRTs",
+      "start": 1800
     },
     {
       "topic": "The Asthenic Syndrome",
       "author": "",
       "url": "https://www.youtube.com/watch?v=YDb76aekGBY&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=7",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Asthenic Syndrome",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=YDb76aekGBY&list=PL3RYZO9qYh_xLiuJdRw4fffkHmX4DaGyv&index=7",
+      "start": 1800
     },
     {
       "topic": "Solaris",
       "author": "",
       "url": "https://www.youtube.com/watch?v=Z9VpT8AyYmY",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "Solaris",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=Z9VpT8AyYmY",
+      "start": 1800
     },
     {
       "topic": "Entrance to the Labyrinth",
       "author": "Aphrodite",
       "url": "https://www.youtube.com/watch?v=SwOWMrHAS2o",
-      "start": 30,
-      "reservedOn": ""
+      "start": 30
+    },
+    {
+      "topic": "Entrance to the Labyrinth",
+      "author": "Aphrodite",
+      "url": "https://www.youtube.com/watch?v=SwOWMrHAS2o",
+      "start": 1830
     },
     {
       "topic": "Roadside Picnic",
       "author": "",
       "url": "https://www.youtube.com/watch?v=vRFhg2Jbfk4",
-      "start": 21,
-      "reservedOn": ""
+      "start": 21
+    },
+    {
+      "topic": "Roadside Picnic",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=vRFhg2Jbfk4",
+      "start": 1821
     },
     {
       "topic": "How to Watch See Everything",
       "author": "Lie Down After Reading",
       "url": "https://www.youtube.com/watch?v=8iA4s0eZknA",
-      "start": 10,
-      "reservedOn": "2026-12-07"
+      "start": 10
+    },
+    {
+      "topic": "How to Watch See Everything",
+      "author": "Lie Down After Reading",
+      "url": "https://www.youtube.com/watch?v=8iA4s0eZknA",
+      "start": 1810
     },
     {
       "topic": "The Last Spread",
       "author": "Rubin Litvishko",
       "url": "https://www.youtube.com/watch?v=jq6GDjglpTw",
-      "start": 600,
-      "reservedOn": "2026-12-07"
+      "start": 600
+    },
+    {
+      "topic": "The Last Spread",
+      "author": "Rubin Litvishko",
+      "url": "https://www.youtube.com/watch?v=jq6GDjglpTw",
+      "start": 2400
     },
     {
       "topic": "The Seven Elements",
       "author": "",
       "url": "https://www.youtube.com/watch?v=D8Q7UTWJCzA&t=766s",
-      "start": 0,
-      "reservedOn": ""
+      "start": 0
+    },
+    {
+      "topic": "The Seven Elements",
+      "author": "",
+      "url": "https://www.youtube.com/watch?v=D8Q7UTWJCzA&t=766s",
+      "start": 1800
     },
     {
       "topic": "There’s No Stopping Now",
       "author": "Graham",
       "url": "https://www.youtube.com/watch?v=_40-ryHaDeM&t=2s",
-      "start": 0,
-      "reservedOn": "2026-12-07"
+      "start": 0
+    },
+    {
+      "topic": "There’s No Stopping Now",
+      "author": "Graham",
+      "url": "https://www.youtube.com/watch?v=_40-ryHaDeM&t=2s",
+      "start": 1800
     }
   ]
 }

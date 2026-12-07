@@ -22,7 +22,6 @@
     dialog { width: min(94vw, 520px); max-height: 92vh; padding: 18px; border: 1px solid; color: #000; }
     dialog::backdrop { background: #0004; }
     label { display: grid; gap: 3px; margin-block: 10px; }
-    #video-reference { overflow-wrap: anywhere; font-size: 13px; }
     :focus-visible { outline: 2px solid; outline-offset: 3px; }
   </style>
 </head>
@@ -37,19 +36,19 @@
     <a href="https://github.com/indexmod/onair/edit/main/docs/schedule.json">Edit on GitHub</a>
   </div>
   <p id="status" role="status"></p>
-  <ol id="hours"></ol>
+  <ol id="slots"></ol>
   <dialog id="slot">
     <form method="dialog" id="form">
-      <strong id="hour"></strong>
+      <strong id="slot-time"></strong>
       <label>Topic<input name="topic" maxlength="120"></label>
       <label>Author<input name="author" maxlength="80"></label>
-      <label>Direct audio URL<input name="url" type="url" maxlength="2048"></label>
-      <p id="video-reference" hidden></p>
+      <label>Source URL<input name="url" type="url" maxlength="2048" placeholder="Page or direct audio"></label>
+      <a id="open-source" target="_blank" rel="noopener noreferrer" hidden>Open source</a>
+      <label>Direct audio URL (optional)<input name="audio" type="url" maxlength="2048"></label>
       <label>Start offset (seconds)<input name="start" type="number" step="any" min="0" required></label>
-      <label>Status<select name="status"><option value="free">Free</option><option value="booked">Booked</option></select></label>
       <p id="slot-error" role="alert"></p>
       <div class="actions">
-        <button id="clear" type="button">Clear hour</button>
+        <button id="clear" type="button">Clear slot</button>
         <button value="cancel" formnovalidate>Cancel</button>
         <button value="save">Save</button>
       </div>
@@ -60,11 +59,11 @@
 
 function makeClock(timezone) {
   const format = new Intl.DateTimeFormat('en-GB', {
-    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+    timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   });
   return () => {
     const parts = Object.fromEntries(format.formatToParts(new Date()).map(({type, value}) => [type, value]));
-    return {date: [parts.year, parts.month, parts.day].join('-'), hour: Number(parts.hour)};
+    return Number(parts.hour) * 2 + Math.floor(Number(parts.minute) / 30);
   };
 }
 
@@ -72,38 +71,41 @@ const find = id => document.getElementById(id);
 const form = find('form');
 const dialog = find('slot');
 const status = find('status');
+const openSource = find('open-source');
 let schedule, clock, selected, lastMark;
 
-function isVideoReference(input) {
+function validUrl(input) {
   try {
-    return /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(new URL(input).hostname);
+    const url = new URL(input);
+    return url.protocol === 'https:' && !url.username && !url.password ? url : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-function time() {
-  return clock();
+function updateSourceLink() {
+  const url = validUrl(form.elements.url.value.trim());
+  openSource.hidden = !url;
+  if (url) openSource.href = url.href;
 }
 
-function label(hour) {
-  return String(hour).padStart(2, '0') + ':00';
+function label(index) {
+  return String(Math.floor(index / 2)).padStart(2, '0') + (index % 2 ? ':30' : ':00');
 }
 
 function render() {
   if (!schedule) return;
-  const {date, hour} = time();
-  lastMark = date + ':' + hour;
-  const root = find('hours');
+  const current = clock();
+  lastMark = current;
+  const root = find('slots');
   const fragment = document.createDocumentFragment();
-  schedule.hours.forEach((slot, index) => {
+  schedule.slots.forEach((slot, index) => {
     const row = document.createElement('li');
     const button = document.createElement('button');
     const fields = [label(index), slot.topic || schedule.fallback.topic || '—', slot.author];
-    fields.push(slot.reservedOn === date ? 'Booked' : 'Free');
     button.type = 'button';
     button.textContent = fields.filter(Boolean).join(' · ');
-    if (hour === index) button.setAttribute('aria-current', 'time');
+    if (current === index) button.setAttribute('aria-current', 'time');
     button.onclick = () => open(index);
     row.append(button);
     fragment.append(row);
@@ -114,36 +116,45 @@ function render() {
 }
 
 function load(value) {
-  if (typeof value?.timezone !== 'string' || value.hours?.length !== 24 ||
-      !value.hours.every(slot => slot && typeof slot === 'object') || !value.fallback || !value.jingle) {
+  const validSlots = slots => Array.isArray(slots) && slots.every(slot => slot && typeof slot === 'object');
+  if (typeof value?.timezone !== 'string' || !value.fallback) throw Error('Invalid schedule.');
+  if (validSlots(value.slots) && value.slots.length === 48 &&
+      Array.isArray(value.jingles) && value.jingles.length === 4 &&
+      value.jingles.every(url => typeof url === 'string' && url.length > 0)) {
+    schedule = value;
+  } else if (validSlots(value.hours) && value.hours.length === 24 && value.jingle?.url) {
+    // The editor also runs as a standalone offline HTML file.
+    const {hours, jingle, ...settings} = value;
+    schedule = {
+      ...settings,
+      jingles: Array(4).fill(jingle.url),
+      slots: hours.flatMap(({reservedOn, ...slot}) => [
+        slot,
+        {...slot, start: (Number(slot.start) || 0) + 1800}
+      ])
+    };
+  } else {
     throw Error('Invalid schedule.');
   }
-  const nextClock = makeClock(value.timezone);
-  schedule = value;
-  clock = nextClock;
+  clock = makeClock(schedule.timezone);
   render();
   find('export').disabled = false;
 }
 
-function open(hour) {
-  selected = hour;
-  const slot = schedule.hours[hour];
-  find('hour').textContent = label(hour);
-  for (const name of ['topic', 'author', 'start']) {
+function open(index) {
+  selected = index;
+  const slot = schedule.slots[index];
+  find('slot-time').textContent = label(index);
+  for (const name of ['topic', 'author', 'url', 'audio', 'start']) {
     form.elements[name].value = slot[name] ?? (name === 'start' ? 0 : '');
   }
-  const video = isVideoReference(slot.url);
-  form.elements.url.value = slot.audio || (video ? '' : slot.url) || '';
-  const reference = find('video-reference');
-  reference.hidden = !video;
-  reference.textContent = video ? 'Video reference: ' + slot.url : '';
-  form.elements.status.value = slot.reservedOn === time().date ? 'booked' : 'free';
+  updateSourceLink();
   find('slot-error').textContent = '';
   dialog.showModal();
 }
 
 function save(slot) {
-  schedule.hours[selected] = slot;
+  schedule.slots[selected] = slot;
   dialog.close();
   render();
   status.textContent = 'Changes saved in this editor.';
@@ -154,24 +165,28 @@ form.onsubmit = event => {
   event.preventDefault();
   const values = new FormData(form);
   const url = values.get('url').trim();
-  if (url && (!url.startsWith('https://') || isVideoReference(url))) {
-    find('slot-error').textContent = 'Enter a direct HTTPS audio URL.';
+  const audio = values.get('audio').trim();
+  if ([url, audio].some(input => input && !validUrl(input))) {
+    find('slot-error').textContent = 'Enter HTTPS URLs.';
     return;
   }
-  const previous = schedule.hours[selected];
-  const video = isVideoReference(previous.url);
+  if (audio && /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(validUrl(audio).hostname)) {
+    find('slot-error').textContent = 'Put video pages in Source URL.';
+    return;
+  }
+  const {reservedOn, ...previous} = schedule.slots[selected];
   save({
     ...previous,
     topic: values.get('topic').trim(),
     author: values.get('author').trim(),
-    url: video ? previous.url : url,
-    audio: video && url ? url : undefined,
-    start: Number(values.get('start')),
-    reservedOn: values.get('status') === 'booked' ? time().date : ''
+    url,
+    audio: audio || undefined,
+    start: Number(values.get('start'))
   });
 };
 
-find('clear').onclick = () => save({topic: '', author: '', url: '', start: 0, reservedOn: ''});
+form.elements.url.oninput = updateSourceLink;
+find('clear').onclick = () => save({topic: '', author: '', url: '', start: 0});
 
 find('import').onchange = async event => {
   const file = event.target.files[0];
@@ -209,8 +224,7 @@ if (location.protocol !== 'file:') {
 
 setInterval(() => {
   if (!schedule) return;
-  const {date, hour} = time();
-  if (lastMark !== date + ':' + hour) render();
+  if (lastMark !== clock()) render();
 }, 1000);
 </script>
 </body>

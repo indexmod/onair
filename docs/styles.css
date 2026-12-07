@@ -96,3 +96,5 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
 @media (max-width: 480px) {
   .lineup { white-space: normal; overflow-wrap: anywhere; }
 }
+
+.lineup a { color: inherit; text-underline-offset: .15em; }

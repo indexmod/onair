@@ -1,71 +1,110 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {audioAt, clockIn, frameAt, guideAt, isReserved, isSchedule, youtubeId} from './docs/schedule.mjs';
+import {audioAt, clockIn, frameAt, guideAt, isSchedule, normalizeSchedule, sourcePage} from './docs/schedule.mjs';
 
 const schedule = JSON.parse(await readFile(new URL('./docs/schedule.json', import.meta.url), 'utf8'));
 const clock = clockIn(schedule.timezone);
-const frame = iso => frameAt(schedule, clock, Date.parse(iso));
+const base = Date.parse('2026-12-07T08:00:00Z');
+const at = seconds => frameAt(schedule, clock, base + seconds * 1000);
 
-test('snapshot and independent 24-hour lineup', () => {
+test('the published lineup has 48 half-hour slots and the NHK reference at 11:30', () => {
   assert.ok(isSchedule(schedule));
-  assert.equal(schedule.hours.filter(item => item.topic && item.url).length, 24);
-  assert.equal(schedule.hours.filter(item => youtubeId(item.url)).length, 23);
-  assert.match(schedule.hours[1].url, /\.m4a$/);
+  assert.equal(schedule.slots.filter(item => item.topic && item.url).length, 48);
+  assert.match(schedule.slots[2].url, /\.m4a$/);
+  assert.equal(schedule.slots[23].topic, 'The New Era of Japanese Modern Design');
+  assert.match(schedule.slots[23].url, /nhk\.or\.jp.*5131002/);
+  assert.ok(schedule.slots.every(slot => !('reservedOn' in slot)));
 });
 
-test('same live position and progress as the station clock', () => {
-  const result = frame('2026-12-07T08:29:45Z');
-  assert.equal(result.time.text, '11:29:45');
-  assert.equal(result.current.topic, 'Greeks at Home');
-  assert.equal(result.start, 1790);
-  assert.equal(result.remaining, '29:45');
-  assert.equal(result.progress, 0.5);
+test('older hourly schedules retain their sources and offsets when opened', () => {
+  const hour = {topic: 'Hour', url: 'https://example.net/show.mp3', start: 5, reservedOn: '2026-12-07'};
+  const old = {
+    timezone: schedule.timezone, fallback: schedule.fallback,
+    hours: Array(24).fill(hour), jingle: {url: schedule.jingles[0], duration: 30}
+  };
+  assert.ok(isSchedule(old));
+  const migrated = normalizeSchedule(old);
+  assert.ok(isSchedule(migrated));
+  assert.deepEqual(migrated.jingles, schedule.jingles);
+  assert.equal(migrated.slots[0].start, 5);
+  assert.equal(migrated.slots[1].start, 1805);
+  assert.equal(migrated.slots[1].url, hour.url);
+  assert.ok(!('reservedOn' in migrated.slots[0]));
 });
 
-test('last 30 seconds are the station ID with rollover across midnight', () => {
-  const before = frame('2026-12-07T20:59:29.900Z');
-  const id = frame('2026-12-07T20:59:39.500Z');
-  const after = frame('2026-12-07T21:00:00Z');
-  assert.equal(before.kind, 'program');
-  assert.equal(id.kind, 'jingle');
-  assert.equal(id.start, 9.5);
-  assert.equal(id.progress, 1);
-  assert.equal(id.next.topic, 'See Everything');
+test('each program has 28 minutes and a new half-hour starts at zero', () => {
+  const middle = at(14 * 60);
+  assert.equal(middle.current.topic, 'Greeks at Home');
+  assert.equal(middle.start, 14 * 60 + 5);
+  assert.equal(middle.remaining, '14:00');
+  assert.equal(middle.progress, 0.5);
+  assert.equal(middle.next.topic, schedule.slots[23].topic);
+  const next = at(30 * 60);
+  assert.equal(next.time.text, '11:30:00');
+  assert.equal(next.current.topic, schedule.slots[23].topic);
+  assert.equal(next.start, 0);
+  assert.equal(next.remaining, '28:00');
+  assert.equal(next.progress, 0);
+});
+
+test('each half-hour uses four independent 30-second jingle segments', () => {
+  const sources = ['one.mp3', 'two.mp3', 'three.mp3', 'four.mp3'];
+  const settings = {...schedule, jingles: sources};
+  for (const half of [0, 1800]) {
+    const starts = base + (half + 1680) * 1000;
+    assert.equal(frameAt(settings, clock, starts - 1).kind, 'program');
+    const keys = new Set();
+    sources.forEach((url, index) => {
+      const start = starts + index * 30_000;
+      const frame = frameAt(settings, clock, start);
+      assert.equal(frame.kind, 'jingle');
+      assert.equal(frame.jingleIndex, index);
+      assert.equal(frame.start, 0);
+      assert.equal(frame.endsAt, start + 30_000);
+      assert.equal(frame.progress, 1);
+      assert.equal(frame.remaining, '00:00');
+      assert.deepEqual(audioAt(frame, schedule.fallback), {url, start: 0});
+      assert.equal(frameAt(settings, clock, start + 29_999).jingleIndex, index);
+      assert.equal(at(half + 1680 + index * 30 + 9.5).start, 9.5);
+      keys.add(at(half + 1680 + index * 30).key);
+    });
+    assert.equal(keys.size, 4, 'identical URL still restarts the jingle');
+    assert.equal(frameAt(settings, clock, starts + 120_000).kind, 'program');
+  }
+});
+
+test('the 48-entry guide rotates across midnight in half-hour steps', () => {
+  const start = Date.parse('2026-12-07T20:50:00Z');
+  const guide = age => guideAt(schedule, clock, start + age, start);
+  assert.equal(guide(0).prefix, 'NOW');
+  assert.equal(guide(0).time, '23:30');
+  assert.equal(guide(4000).prefix, 'SOON');
+  assert.equal(guide(4000).time, '00:00');
+  assert.equal(guide(8000).prefix, 'LATER');
+  assert.equal(guide(8000).time, '00:30');
+  assert.deepEqual(guide(192000), guide(0));
+  const before = frameAt(schedule, clock, Date.parse('2026-12-07T20:59:59.999Z'));
+  const after = frameAt(schedule, clock, Date.parse('2026-12-07T21:00:00Z'));
+  assert.equal(before.jingleIndex, 3);
   assert.equal(after.time.date, '2026-12-08');
-  assert.equal(after.current.topic, id.next.topic);
-  assert.equal(after.progress, 0);
-  assert.notEqual(after.key, id.key);
-  assert.ok(isReserved(after.current, '2026-12-07'));
-  assert.ok(!isReserved(after.current, after.time.date));
+  assert.equal(after.time.slot, 0);
+  assert.equal(after.current.topic, before.next.topic);
 });
 
-test('recognizes YouTube URLs and rejects lookalike domains', () => {
-  assert.equal(youtubeId('https://youtu.be/FO55XSs1guE?t=14'), 'FO55XSs1guE');
-  assert.equal(youtubeId('https://youtube.com/shorts/FO55XSs1guE'), 'FO55XSs1guE');
-  assert.equal(youtubeId('https://not-youtube.com/?v=FO55XSs1guE'), '');
-});
-
-
-test('guide rotates one program at a time through the following midnight', () => {
-  const started = Date.parse('2026-12-07T20:20:00Z');
-  const guide = age => guideAt(schedule, clock, started + age, started);
-  assert.deepEqual(guide(0), {prefix: 'NOW', time: '23:00', topic: 'There’s No Stopping Now'});
-  assert.deepEqual(guide(4000), {prefix: 'SOON', time: '00:00', topic: 'See Everything'});
-  assert.deepEqual(guide(8000), {prefix: 'LATER', time: '01:00', topic: 'Rehab'});
-  assert.deepEqual(guide(96000), guide(0));
-});
-
-test('audio selection skips video links, prefers a direct alternate, and preserves the jingle', () => {
-  const video = frame('2026-12-07T08:29:45Z');
-  const rehab = frame('2026-12-06T22:01:00Z');
-  const id = frame('2026-12-07T20:59:39.500Z');
-  assert.equal(audioAt(video, schedule.fallback).program, schedule.fallback);
-  assert.equal(audioAt(video, schedule.fallback).start, 1785);
-  assert.equal(audioAt(video, {url: 'https://youtu.be/FO55XSs1guE'}), null);
-  assert.deepEqual(audioAt(rehab, schedule.fallback), {url: schedule.hours[1].url, start: 60});
+test('program pages are clickable and direct audio remains playable', () => {
+  const youtube = at(200);
+  const nhk = at(1800);
+  const rehab = frameAt(schedule, clock, Date.parse('2026-12-06T22:01:00Z'));
+  assert.equal(sourcePage(youtube.url), youtube.url);
+  assert.equal(sourcePage(nhk.url), nhk.url);
+  assert.equal(sourcePage(rehab.url), '');
+  assert.equal(sourcePage('javascript:alert(1)'), '');
+  assert.equal(guideAt(schedule, clock, base, base - 4000).link, nhk.url);
+  assert.equal(audioAt(nhk, schedule.fallback).program, schedule.fallback);
+  assert.equal(audioAt(youtube, schedule.fallback).start, 200);
+  assert.deepEqual(audioAt(rehab, schedule.fallback), {url: schedule.slots[2].url, start: 60});
   assert.equal(audioAt(rehab, schedule.fallback, true).url, schedule.fallback.url);
-  const alternate = 'https://example.net/direct.mp3';
-  assert.equal(audioAt({...video, current: {...video.current, audio: alternate}}, schedule.fallback).url, alternate);
-  assert.deepEqual(audioAt(id, schedule.fallback), {url: schedule.jingle.url, start: 9.5});
+  const audio = 'https://example.net/direct?id=3';
+  assert.equal(audioAt({...nhk, current: {...nhk.current, audio}}, schedule.fallback).url, audio);
 });

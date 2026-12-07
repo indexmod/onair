@@ -1,4 +1,4 @@
-import {audioAt, clockIn, frameAt, guideAt, guidePeriod, isSchedule} from './schedule.mjs?v=2';
+import {audioAt, clockIn, frameAt, guideAt, guidePeriod, isSchedule, normalizeSchedule} from './schedule.mjs?v=3';
 
 const find = id => document.getElementById(id);
 const clockLabel = find('clock');
@@ -9,13 +9,15 @@ const lineup = find('lineup');
 const lineupPrefix = find('lineup-prefix');
 const lineupTime = find('lineup-time');
 const lineupTopic = find('lineup-topic');
+const lineupSource = find('lineup-source');
 const mercury = find('mercury');
 const status = find('status');
 const audio = find('audio');
 
-let schedule, clock, signature, guideHour, guideStartedAt, shownGuide;
+let schedule, clock, signature, guideSlot, guideStartedAt, shownGuide;
 let currentFrame, activeMedia, fallbackFor;
 let audioEnabled = false;
+let boundaryTimer, scheduledBoundary;
 
 function shadeHemisphere(canvas) {
   const context = canvas.getContext('2d');
@@ -55,20 +57,26 @@ function renderPrograms(timestamp) {
   if (author.textContent !== (program.author || '')) author.textContent = program.author || '';
   if (topic.textContent !== (program.topic || '—')) topic.textContent = program.topic || '—';
 
-  const hour = currentFrame.time.date + ':' + currentFrame.time.hour;
-  if (hour !== guideHour) {
-    guideHour = hour;
+  const slot = currentFrame.time.date + ':' + currentFrame.time.slot;
+  if (slot !== guideSlot) {
+    guideSlot = slot;
     guideStartedAt = timestamp;
   }
   const elapsed = timestamp - guideStartedAt;
   // Refresh only when the guide advances or the audible program changes.
-  const key = [hour, Math.floor(elapsed / guidePeriod), program.topic].join(':');
+  const key = [slot, Math.floor(elapsed / guidePeriod), program.topic].join(':');
   if (key === shownGuide) return;
   shownGuide = key;
   const entry = guideAt(schedule, clock, timestamp, guideStartedAt, program);
   lineupPrefix.textContent = entry.prefix;
   lineupTime.textContent = lineupTime.dateTime = entry.time;
   lineupTopic.textContent = entry.topic;
+  lineupTopic.hidden = Boolean(entry.link);
+  lineupSource.hidden = !entry.link;
+  if (entry.link) {
+    lineupSource.href = entry.link;
+    lineupSource.textContent = entry.topic;
+  }
   lineup.hidden = false;
 }
 
@@ -130,7 +138,9 @@ function applyMedia(seek = false) {
   }
 
   audio.onloadedmetadata = setPosition;
-  audio.onended = () => sourceEnded(attempt);
+  audio.onended = () => {
+    if (currentFrame?.kind === 'program') sourceEnded(attempt);
+  };
   audio.onerror = () => sourceEnded(attempt);
   const absolute = new URL(source.url, location.href).href;
   if (audio.src !== absolute || audio.error) audio.src = absolute;
@@ -155,11 +165,22 @@ function applyMedia(seek = false) {
   });
 }
 
+function scheduleBoundary(endsAt) {
+  if (scheduledBoundary === endsAt) return;
+  scheduledBoundary = endsAt;
+  clearTimeout(boundaryTimer);
+  boundaryTimer = setTimeout(() => {
+    scheduledBoundary = undefined;
+    update();
+  }, Math.max(10, endsAt - Date.now()));
+}
+
 function update(timestamp = Date.now(), seek = false, gesture = false) {
   if (!schedule) return;
   const frame = frameAt(schedule, clock, timestamp);
   const changed = currentFrame?.key !== frame.key;
   currentFrame = frame;
+  scheduleBoundary(frame.endsAt);
   if (changed) {
     message();
     stopAudio();
@@ -175,8 +196,9 @@ async function refresh() {
   try {
     const response = await fetch('./schedule.json', {cache: 'no-cache'});
     if (!response.ok) throw Error();
-    const next = await response.json();
-    if (!isSchedule(next)) throw Error();
+    const data = await response.json();
+    if (!isSchedule(data)) throw Error();
+    const next = normalizeSchedule(data);
     const version = JSON.stringify(next);
     if (version === signature) return;
     const nextClock = clockIn(next.timezone);
