@@ -1,4 +1,5 @@
-import {audioAt, clockIn, frameAt, guideAt, guidePeriod, isSchedule, normalizeSchedule} from './schedule.mjs?v=3';
+import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isSchedule, mediaAt, normalizeSchedule} from './schedule.mjs?v=4';
+import {createYouTubePlayer} from './youtube.mjs?v=4';
 
 const find = id => document.getElementById(id);
 const clockLabel = find('clock');
@@ -9,15 +10,33 @@ const lineup = find('lineup');
 const lineupPrefix = find('lineup-prefix');
 const lineupTime = find('lineup-time');
 const lineupTopic = find('lineup-topic');
-const lineupSource = find('lineup-source');
 const mercury = find('mercury');
 const status = find('status');
 const audio = find('audio');
 
 let schedule, clock, signature, guideSlot, guideStartedAt, shownGuide;
-let currentFrame, activeMedia, fallbackFor;
+let currentFrame, activeMedia;
 let audioEnabled = false;
 let boundaryTimer, scheduledBoundary;
+
+const youtube = createYouTubePlayer(find('youtube-player'), {
+  ready: () => applyMedia(),
+  playing() {
+    if (activeMedia?.source.videoId) started(activeMedia);
+  },
+  ended() {
+    if (activeMedia?.source.videoId) activeMedia.playing = false;
+  },
+  error() {
+    if (activeMedia?.source.videoId || (!activeMedia && audioEnabled && currentFrame &&
+        mediaAt(currentFrame, schedule.fallback)?.videoId)) {
+      failed(activeMedia, 'This program could not be played.');
+    }
+  },
+  blocked() {
+    if (activeMedia?.source.videoId) requireAudioGesture();
+  }
+});
 
 function shadeHemisphere(canvas) {
   const context = canvas.getContext('2d');
@@ -51,11 +70,32 @@ function message(text = '') {
   status.hidden = !text;
 }
 
+function displayName(value) {
+  return (value || '').replace(/\p{Lu}{2,}/gu, word => word[0] + word.slice(1).toLowerCase());
+}
+
+function renderHeadline(element, value, article) {
+  const title = displayName(value) || '—';
+  if (!article) {
+    if (element.textContent !== title || element.firstElementChild) element.textContent = title;
+    return;
+  }
+  const link = element.firstElementChild || document.createElement('a');
+  if (link.href !== article) link.href = article;
+  if (link.textContent !== title) link.textContent = title;
+  if (!element.firstElementChild) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    element.replaceChildren(link);
+  }
+}
+
 function renderPrograms(timestamp) {
   const audibleProgram = activeMedia?.playing && activeMedia.source.program;
   const program = audibleProgram || currentFrame.current;
-  if (author.textContent !== (program.author || '')) author.textContent = program.author || '';
-  if (topic.textContent !== (program.topic || '—')) topic.textContent = program.topic || '—';
+  const credit = displayName(program.author);
+  if (author.textContent !== credit) author.textContent = credit;
+  renderHeadline(topic, program.topic, articlePage(program.article));
 
   const slot = currentFrame.time.date + ':' + currentFrame.time.slot;
   if (slot !== guideSlot) {
@@ -70,65 +110,87 @@ function renderPrograms(timestamp) {
   const entry = guideAt(schedule, clock, timestamp, guideStartedAt, program);
   lineupPrefix.textContent = entry.prefix;
   lineupTime.textContent = lineupTime.dateTime = entry.time;
-  lineupTopic.textContent = entry.topic;
-  lineupTopic.hidden = Boolean(entry.link);
-  lineupSource.hidden = !entry.link;
-  if (entry.link) {
-    lineupSource.href = entry.link;
-    lineupSource.textContent = entry.topic;
-  }
+  renderHeadline(lineupTopic, entry.topic, entry.article);
   lineup.hidden = false;
 }
 
-function stopAudio() {
+function stopPlayback() {
+  const previous = activeMedia;
   activeMedia = null;
+  if (previous?.source.videoId) {
+    youtube.stop();
+    return;
+  }
   audio.onloadedmetadata = null;
   audio.onerror = null;
   audio.onended = null;
   audio.pause();
 }
 
-function sourceEnded(attempt) {
+function started(attempt) {
   if (activeMedia !== attempt) return;
-  if (!attempt.source.program && currentFrame.kind === 'program' &&
-      audioAt(currentFrame, schedule.fallback, true)) {
-    fallbackFor = currentFrame.key;
-    applyMedia();
-  } else {
-    attempt.playing = false;
-    audio.pause();
-    message('Audio unavailable.');
-  }
+  attempt.playing = true;
+  document.body.removeAttribute('data-awaiting-audio');
+  message();
 }
 
-function applyMedia(seek = false) {
+function failed(attempt, text = 'Audio unavailable.') {
+  if (activeMedia !== attempt) return;
+  if (attempt) {
+    attempt.playing = false;
+    attempt.failed = true;
+  }
+  message(text);
+}
+
+function requireAudioGesture() {
+  audioEnabled = false;
+  stopPlayback();
+  document.body.setAttribute('data-awaiting-audio', '');
+  message('Select anywhere to enable audio.');
+}
+
+function applyMedia(seek = false, gesture = false) {
   if (!currentFrame || !audioEnabled) return;
-  const source = audioAt(currentFrame, schedule.fallback, fallbackFor === currentFrame.key);
+  const source = mediaAt(currentFrame, schedule.fallback);
   if (!source) {
-    stopAudio();
+    stopPlayback();
     message('Audio unavailable.');
     return;
   }
-  const key = currentFrame.key + ':' + source.url;
-  if (activeMedia?.key === key) {
-    if (seek && !audio.paused && Math.abs(audio.currentTime - source.start) > 3) {
-      activeMedia.setPosition();
+  const key = currentFrame.key + ':' + (source.videoId || source.url);
+  if (activeMedia?.key === key && !(gesture && activeMedia.failed)) {
+    if (seek && activeMedia.playing) {
+      if (source.videoId) youtube.sync(source.start);
+      else if (Math.abs(audio.currentTime - source.start) > 3) activeMedia.setPosition();
     }
     return;
   }
 
-  stopAudio();
+  stopPlayback();
+  if (source.videoId) {
+    if (!youtube.ready) {
+      message('Loading audio…');
+      youtube.prepare();
+      return;
+    }
+    activeMedia = {key, source, playing: false};
+    youtube.play(source.videoId, source.start);
+    return;
+  }
+
   const attempt = {key, source, playing: false, setPosition};
   activeMedia = attempt;
   audio.loop = Boolean(source.program);
 
   function setPosition() {
     if (activeMedia !== attempt) return;
-    const {start} = audioAt(currentFrame, schedule.fallback, fallbackFor === currentFrame.key) || source;
+    const {start} = mediaAt(currentFrame, schedule.fallback) || source;
     const duration = audio.duration;
     const finite = Number.isFinite(duration) && duration > 0;
     if (finite && !source.program && start >= duration && currentFrame.kind === 'program') {
-      sourceEnded(attempt);
+      audio.pause();
+      failed(attempt, 'This program has ended.');
       return;
     }
     const position = source.program && finite ? start % duration : start;
@@ -138,30 +200,17 @@ function applyMedia(seek = false) {
   }
 
   audio.onloadedmetadata = setPosition;
-  audio.onended = () => {
-    if (currentFrame?.kind === 'program') sourceEnded(attempt);
-  };
-  audio.onerror = () => sourceEnded(attempt);
+  audio.onended = () => { if (activeMedia === attempt) attempt.playing = false; };
+  audio.onerror = () => failed(attempt);
   const absolute = new URL(source.url, location.href).href;
   if (audio.src !== absolute || audio.error) audio.src = absolute;
   else if (audio.readyState) setPosition();
-  if (activeMedia !== attempt) return;
+  if (activeMedia !== attempt || attempt.failed) return;
 
-  audio.play()?.then(() => {
-    if (activeMedia !== attempt) return;
-    attempt.playing = true;
-    document.body.removeAttribute('data-awaiting-audio');
-    message();
-  }).catch(error => {
-    if (activeMedia !== attempt || error.name === 'AbortError') return;
-    if (error.name === 'NotAllowedError') {
-      audioEnabled = false;
-      stopAudio();
-      document.body.setAttribute('data-awaiting-audio', '');
-      message('Select anywhere to enable audio.');
-    } else {
-      sourceEnded(attempt);
-    }
+  audio.play()?.then(() => started(attempt)).catch(error => {
+    if (activeMedia !== attempt || attempt.failed || error.name === 'AbortError') return;
+    if (error.name === 'NotAllowedError') requireAudioGesture();
+    else failed(attempt);
   });
 }
 
@@ -183,12 +232,13 @@ function update(timestamp = Date.now(), seek = false, gesture = false) {
   scheduleBoundary(frame.endsAt);
   if (changed) {
     message();
-    stopAudio();
+    stopPlayback();
+    if (mediaAt(frame, schedule.fallback)?.videoId) youtube.prepare();
   }
   if (clockLabel.textContent !== frame.time.text) clockLabel.textContent = frame.time.text;
   if (remainingLabel.textContent !== frame.remaining) remainingLabel.textContent = frame.remaining;
   mercury.style.left = (2 + 96 * frame.progress) + '%';
-  if (changed || seek || gesture) applyMedia(seek);
+  if (changed || seek || gesture) applyMedia(seek, gesture);
   renderPrograms(timestamp);
 }
 
@@ -215,7 +265,6 @@ async function refresh() {
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.target.closest('a')) return;
   audioEnabled = true;
-  if (audio.error) stopAudio();
   update(Date.now(), false, true);
 });
 

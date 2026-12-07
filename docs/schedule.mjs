@@ -91,13 +91,12 @@ export function guideAt(schedule, clock, timestamp, startedAt, nowPlaying) {
   const offset = Math.floor(Math.max(0, timestamp - startedAt) / guidePeriod) % slotsPerDay;
   const time = offset === 0 ? now : clock(timestamp + (offset * slotSeconds - now.elapsed) * 1000 + 1);
   const scheduled = programAt(schedule, time.slot);
-  const link = sourcePage(scheduled.url);
-  const program = offset === 0 && !link && nowPlaying ? nowPlaying : scheduled;
+  const program = offset === 0 && nowPlaying ? nowPlaying : scheduled;
   return {
-    prefix: offset === 0 ? 'NOW' : offset === 1 ? 'SOON' : 'LATER',
+    prefix: offset === 0 ? 'Now' : offset === 1 ? 'Soon' : 'Later',
     time: slotLabel(time.slot),
     topic: program.topic || '—',
-    link
+    article: articlePage(program.article)
   };
 }
 
@@ -112,26 +111,44 @@ function httpsUrl(input, base) {
 }
 
 function audioUrl(input, explicit = false) {
-  const url = httpsUrl(input, 'https://indexmod.github.io/onair/');
+  const url = httpsUrl(input, 'https://onair.indexmod.press/');
   if (!url || /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(url.hostname)) return '';
   return explicit || /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$/i.test(url.pathname) ? input : '';
 }
 
-export function sourcePage(input) {
+export function articlePage(input) {
   const url = httpsUrl(input);
-  return url && !audioUrl(input) ? url.href : '';
+  return url && ['indexmod.press', 'www.indexmod.press'].includes(url.hostname) &&
+    !url.port && url.pathname !== '/' ? url.href : '';
 }
 
-export function audioAt(frame, fallback, skipPrimary = false) {
+function youtubeId(input) {
+  const url = httpsUrl(input);
+  if (!url) return '';
+  const [, route, id] = url.pathname.split('/');
+  let videoId;
+  if (url.hostname === 'youtu.be') videoId = route;
+  else if (/^(?:www\.|m\.|music\.)?(youtube\.com|youtube-nocookie\.com)$/.test(url.hostname)) {
+    if (route === 'watch') videoId = url.searchParams.get('v');
+    else if (['embed', 'shorts', 'live', 'v'].includes(route)) videoId = id;
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(videoId ?? '') ? videoId : '';
+}
+
+export function mediaAt(frame, fallback) {
   if (frame.kind === 'jingle') {
     const url = audioUrl(frame.url, true);
     return url ? {url, start: frame.start} : null;
   }
-  const url = audioUrl(frame.current.audio, true) || audioUrl(frame.url);
-  if (url && !skipPrimary) return {url, start: frame.start};
+
+  const direct = audioUrl(frame.current.audio, true);
+  if (direct) return {url: direct, start: frame.start};
+  const videoId = youtubeId(frame.url);
+  if (videoId) return {videoId, start: frame.start};
+  const url = audioUrl(frame.url);
+  if (url) return {url, start: frame.start};
+  if (frame.url || frame.current.audio) return null;
+
   const backup = audioUrl(fallback.url, true);
-  if (backup && backup !== url) {
-    return {url: backup, start: frame.time.elapsed, program: fallback};
-  }
-  return null;
+  return backup ? {url: backup, start: frame.time.elapsed, program: fallback} : null;
 }

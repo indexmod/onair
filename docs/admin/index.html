@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>INDEXMOD · Schedule</title>
+  <title>Index Mod · Schedule</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
   <style>
     :root { font: 16px/1.45 ui-monospace, Consolas, monospace; color: #000; background: #fff; }
     * { box-sizing: border-box; }
@@ -28,7 +29,7 @@
 <body>
   <header>
     <h1>Schedule</h1>
-    <a href="https://indexmod.github.io/onair/" target="onair-live" rel="noopener">ON AIR</a>
+    <a href="https://onair.indexmod.press/" target="onair-live" rel="noopener">On air</a>
   </header>
   <div class="actions">
     <label>Open schedule.json<input id="import" type="file" accept=".json,application/json"></label>
@@ -42,9 +43,9 @@
       <strong id="slot-time"></strong>
       <label>Topic<input name="topic" maxlength="120"></label>
       <label>Author<input name="author" maxlength="80"></label>
-      <label>Source URL<input name="url" type="url" maxlength="2048" placeholder="Page or direct audio"></label>
-      <a id="open-source" target="_blank" rel="noopener noreferrer" hidden>Open source</a>
-      <label>Direct audio URL (optional)<input name="audio" type="url" maxlength="2048"></label>
+      <label>Source link<input name="url" type="url" maxlength="2048" placeholder="YouTube clip or direct audio"></label>
+      <label>Index Mod article (optional)<input name="article" type="url" maxlength="2048" placeholder="https://indexmod.press/…"></label>
+      <label>Direct audio link (optional)<input name="audio" type="url" maxlength="2048"></label>
       <label>Start offset (seconds)<input name="start" type="number" step="any" min="0" required></label>
       <p id="slot-error" role="alert"></p>
       <div class="actions">
@@ -71,7 +72,6 @@ const find = id => document.getElementById(id);
 const form = find('form');
 const dialog = find('slot');
 const status = find('status');
-const openSource = find('open-source');
 let schedule, clock, selected, lastMark;
 
 function validUrl(input) {
@@ -83,10 +83,8 @@ function validUrl(input) {
   }
 }
 
-function updateSourceLink() {
-  const url = validUrl(form.elements.url.value.trim());
-  openSource.hidden = !url;
-  if (url) openSource.href = url.href;
+function displayName(value) {
+  return (value || '').replace(/\p{Lu}{2,}/gu, word => word[0] + word.slice(1).toLowerCase());
 }
 
 function label(index) {
@@ -102,7 +100,7 @@ function render() {
   schedule.slots.forEach((slot, index) => {
     const row = document.createElement('li');
     const button = document.createElement('button');
-    const fields = [label(index), slot.topic || schedule.fallback.topic || '—', slot.author];
+    const fields = [label(index), displayName(slot.topic || schedule.fallback.topic) || '—', displayName(slot.author)];
     button.type = 'button';
     button.textContent = fields.filter(Boolean).join(' · ');
     if (current === index) button.setAttribute('aria-current', 'time');
@@ -145,10 +143,9 @@ function open(index) {
   selected = index;
   const slot = schedule.slots[index];
   find('slot-time').textContent = label(index);
-  for (const name of ['topic', 'author', 'url', 'audio', 'start']) {
+  for (const name of ['topic', 'author', 'url', 'audio', 'article', 'start']) {
     form.elements[name].value = slot[name] ?? (name === 'start' ? 0 : '');
   }
-  updateSourceLink();
   find('slot-error').textContent = '';
   dialog.showModal();
 }
@@ -166,12 +163,19 @@ form.onsubmit = event => {
   const values = new FormData(form);
   const url = values.get('url').trim();
   const audio = values.get('audio').trim();
+  const article = values.get('article').trim();
+  const articleUrl = article && validUrl(article);
   if ([url, audio].some(input => input && !validUrl(input))) {
-    find('slot-error').textContent = 'Enter HTTPS URLs.';
+    find('slot-error').textContent = 'Enter secure links.';
+    return;
+  }
+  if (article && (!articleUrl || !['indexmod.press', 'www.indexmod.press'].includes(articleUrl.hostname) ||
+      articleUrl.port || articleUrl.pathname === '/')) {
+    find('slot-error').textContent = 'Enter a link to an Index Mod article.';
     return;
   }
   if (audio && /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(validUrl(audio).hostname)) {
-    find('slot-error').textContent = 'Put video pages in Source URL.';
+    find('slot-error').textContent = 'Put video pages in Source link.';
     return;
   }
   const {reservedOn, ...previous} = schedule.slots[selected];
@@ -181,12 +185,12 @@ form.onsubmit = event => {
     author: values.get('author').trim(),
     url,
     audio: audio || undefined,
+    article: articleUrl ? articleUrl.href : '',
     start: Number(values.get('start'))
   });
 };
 
-form.elements.url.oninput = updateSourceLink;
-find('clear').onclick = () => save({topic: '', author: '', url: '', start: 0});
+find('clear').onclick = () => save({topic: '', author: '', url: '', article: '', start: 0});
 
 find('import').onchange = async event => {
   const file = event.target.files[0];

@@ -4,15 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff">
-  <meta name="description" content="INDEXMOD internet radio station">
-  <title>INDEXMOD ON AIR</title>
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <script type="module" src="./app.mjs?v=3"></script>
+  <title>Index Mod on air</title>
+  <meta name="description" content="Index Mod radio for fashion, design, and art.">
+  <link rel="canonical" href="https://onair.indexmod.press/">
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Index Mod on air">
+  <meta property="og:title" content="Index Mod on air">
+  <meta property="og:description" content="Index Mod radio for fashion, design, and art.">
+  <meta property="og:url" content="https://onair.indexmod.press/">
+  <meta property="og:image" content="https://onair.indexmod.press/assets/onair-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A grey sphere on white above the words Index Mod on air">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Index Mod on air">
+  <meta name="twitter:description" content="Index Mod radio for fashion, design, and art.">
+  <meta name="twitter:image" content="https://onair.indexmod.press/assets/onair-preview.png">
+  <meta name="twitter:image:alt" content="A grey sphere on white above the words Index Mod on air">
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <script type="module" src="./app.mjs?v=4"></script>
 </head>
 <body data-awaiting-audio>
   <a class="admin-corner" href="./admin/" aria-label="Schedule administration"></a>
   <main>
-    <section class="air" aria-label="INDEXMOD on air">
+    <section class="air" aria-label="Index Mod on air">
       <time class="clock" id="clock" aria-label="Station time">--:--:--</time>
       <button class="sphere" id="sound" type="button" aria-label="Enable audio">
         <span class="breath" aria-hidden="true">
@@ -28,12 +46,12 @@
           <span id="lineup-prefix"></span>
           <time id="lineup-time"></time>
           <span id="lineup-topic"></span>
-          <a id="lineup-source" target="_blank" rel="noopener noreferrer" hidden></a>
         </p>
       </div>
       <p class="status" id="status" role="status" hidden></p>
     </section>
   </main>
   <audio id="audio" preload="none" playsinline></audio>
+  <div id="youtube-player" aria-hidden="true" inert></div>
 </body>
 </html>

@@ -97,4 +97,12 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
   .lineup { white-space: normal; overflow-wrap: anywhere; }
 }
 
-.lineup a { color: inherit; text-underline-offset: .15em; }
+.program a { color: inherit; text-underline-offset: .15em; }
+#youtube-player {
+  position: fixed;
+  inset: 0 auto auto -210px;
+  width: 200px;
+  height: 200px;
+  opacity: 0;
+  pointer-events: none;
+}
