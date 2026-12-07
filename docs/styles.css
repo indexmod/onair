@@ -114,7 +114,7 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
 }
 .hello input::placeholder { color: #777; opacity: 1; }
 .hello-hint, .hello-status { display: block; font-size: 11px; }
-.hello-hint { color: #666; visibility: hidden; }
+.hello-hint { color: #666; visibility: visible; }
 .hello:focus-within .hello-hint { visibility: visible; }
 .hello-status { margin-top: 4px; }
 @media (max-width: 480px) {
