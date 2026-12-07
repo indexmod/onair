@@ -1,5 +1,5 @@
 import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isHls, mediaAt} from './schedule.mjs?v=5';
-import {createYouTubePlayer} from './youtube.mjs?v=7';
+import {createYouTubePlayer} from './youtube.mjs?v=10';
 import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=7';
 import {trackListeners} from './listeners.mjs?v=7';
 import {shareHello} from './hello.mjs?v=9';
@@ -106,7 +106,11 @@ function renderHeadline(element, value, article) {
 
 function renderPrograms(timestamp) {
   const audibleProgram = activeMedia?.playing && activeMedia.source.program;
-  const program = audibleProgram || currentFrame.current;
+  let program = audibleProgram || currentFrame.current;
+  if (!audibleProgram && activeMedia?.source.videoId && (!program.topic || /^Program \d+$/.test(program.topic))) {
+    const title = youtube.title;
+    if (title) program = {...program, topic: title};
+  }
   const credit = program.author || '';
   if (author.textContent !== credit) author.textContent = credit;
   renderHeadline(topic, program.topic, articlePage(program.article));
