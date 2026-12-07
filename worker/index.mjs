@@ -127,12 +127,13 @@ async function hello(request, database) {
     const data = await readJson(request, 2048);
     const text = normalizeHello(data?.text);
     if (text === null) return json({error: 'Use up to 7 words and 140 characters.'}, 400, cors);
-    const phrase = await database.prepare(`INSERT INTO hello (id, text, revision) VALUES (1, ?, 1)
-      ON CONFLICT(id) DO UPDATE SET text = excluded.text, revision = hello.revision + 1
-      RETURNING text, revision`).bind(text).first();
+    const phrase = await database.prepare(`INSERT INTO hello (id, text, revision) VALUES (1, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET text = excluded.text, revision = MAX(excluded.revision, hello.revision + 1)
+      RETURNING text, revision`).bind(text, Date.now()).first();
     return json(phrase, 200, cors);
   }
   if (request.method !== 'GET') return json({error: 'Method not allowed.'}, 405, cors);
+  await database.prepare("UPDATE hello SET text = '', revision = revision + 1 WHERE id = 1 AND text <> '' AND revision <= ?").bind(Date.now() - 60000).run();
   const phrase = await database.prepare('SELECT text, revision FROM hello WHERE id = 1').first();
   return json(phrase || {text: '', revision: 0}, 200, cors);
 }
@@ -197,5 +198,6 @@ export default {
   async scheduled(_event, env) {
     const now = Math.floor(Date.now() / 1000);
     await env.LISTENERS.prepare('DELETE FROM listeners WHERE expires <= ?').bind(now).run();
+    await env.LISTENERS.prepare("UPDATE hello SET text = '', revision = revision + 1 WHERE id = 1 AND text <> '' AND revision <= ?").bind(Date.now() - 60000).run();
   }
 };
