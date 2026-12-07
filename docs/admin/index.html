@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Index Mod · Schedule</title>
+  <title>Indexmod · Schedule</title>
   <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png">
   <style>
     :root { font: 16px/1.45 ui-monospace, Consolas, monospace; color: #000; background: #fff; }
@@ -44,7 +44,7 @@
       <label>Topic<input name="topic" maxlength="120"></label>
       <label>Author<input name="author" maxlength="80"></label>
       <label>Source link<input name="url" type="url" maxlength="2048" placeholder="YouTube clip or direct audio"></label>
-      <label>Index Mod article (optional)<input name="article" type="url" maxlength="2048" placeholder="https://indexmod.press/…"></label>
+      <label>Indexmod article (optional)<input name="article" type="url" maxlength="2048" placeholder="https://indexmod.press/…"></label>
       <label>Direct audio link (optional)<input name="audio" type="url" maxlength="2048"></label>
       <label>Start offset (seconds)<input name="start" type="number" step="any" min="0" required></label>
       <p id="slot-error" role="alert"></p>
@@ -171,7 +171,7 @@ form.onsubmit = event => {
   }
   if (article && (!articleUrl || !['indexmod.press', 'www.indexmod.press'].includes(articleUrl.hostname) ||
       articleUrl.port || articleUrl.pathname === '/')) {
-    find('slot-error').textContent = 'Enter a link to an Index Mod article.';
+    find('slot-error').textContent = 'Enter a link to an Indexmod article.';
     return;
   }
   if (audio && /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/i.test(validUrl(audio).hostname)) {

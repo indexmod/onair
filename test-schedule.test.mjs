@@ -96,7 +96,7 @@ test('the 48-entry guide rotates across midnight in half-hour steps', () => {
   assert.equal(after.current.topic, before.next.topic);
 });
 
-test('the guide links only to a program’s optional Index Mod article', () => {
+test('the guide links only to a program’s optional Indexmod article', () => {
   const article = 'https://indexmod.press/revolve';
   const articleSlot = {...schedule.slots[23], article};
   const shows = {...schedule, slots: schedule.slots.map((slot, index) => index === 23 ? articleSlot : slot)};

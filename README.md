@@ -1,4 +1,4 @@
-# Index Mod on air
+# Indexmod on air
 
 A static 24-hour internet radio station based on [Radio Ogonek](https://github.com/indexmod/playlist). The public app is in `docs/`. The initial schedule is a copy of the 24 programs in Ogonek’s public feed on 7 December 2026. Program titles and credits are in English, with the original media URLs, start offsets and 30-second station ID.
 
@@ -12,9 +12,9 @@ The list uses Europe/Moscow station time, independent of the listener’s displa
 
 ## Playback
 
-Click the public screen to start audio. Programs start on the hour and half-hour. At :28 and :58, the radio plays the four 30-second files listed in `jingles` in [docs/schedule.json](docs/schedule.json). For this test, two Index Mod On Air jingles alternate in order A, B, A, B.
+Click the public screen to start audio. Programs start on the hour and half-hour. At :28 and :58, the radio plays the four 30-second files listed in `jingles` in [docs/schedule.json](docs/schedule.json). For this test, two Indexmod on air jingles alternate in order A, B, A, B.
 
-Set **Source link** to a YouTube video or a direct audio file. A direct audio link in its own field overrides the source. When a slot has no source, the station plays the reserve mix. For a program based on an encyclopedia article, set **Index Mod article** to its link. Program titles link only to that article.
+Set **Source link** to a YouTube video or a direct audio file. A direct audio link in its own field overrides the source. When a slot has no source, the station plays the reserve mix. For a program based on an encyclopedia article, set **Indexmod article** to its link. Program titles link only to that article.
 
 ## Domain
 
