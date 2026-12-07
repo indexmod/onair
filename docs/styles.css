@@ -68,6 +68,12 @@ button:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 .program { width: min(720px, 100%); }
 .author { min-height: 1.35em; margin: 0 0 5px; font-size: clamp(12px, 1.5vw, 17px); }
 h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow-wrap: anywhere; }
+.headline { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.headline h1 { min-width: 0; }
+.article-space { flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; }
+.article-space a { display: block; width: 12px; height: 12px; border-radius: 50%; background: #000; }
+.article-space a[hidden] { display: none; }
+.article-space a:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
 .status { position: absolute; bottom: 8px; margin: 0; font-size: 12px; }
 .admin-corner {
   position: fixed;

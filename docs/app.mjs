@@ -9,6 +9,7 @@ const clockLabel = find('clock');
 const remainingLabel = find('remaining');
 const author = find('author');
 const topic = find('topic');
+const articleLink = find('article-link');
 const lineup = find('lineup');
 const lineupPrefix = find('lineup-prefix');
 const lineupTime = find('lineup-time');
@@ -113,7 +114,11 @@ function renderPrograms(timestamp) {
   }
   const credit = program.author || '';
   if (author.textContent !== credit) author.textContent = credit;
-  renderHeadline(topic, program.topic, articlePage(program.article));
+  if (topic.textContent !== (program.topic || '—')) topic.textContent = program.topic || '—';
+  const article = articlePage(currentFrame.current.article);
+  articleLink.hidden = !article;
+  if (article && articleLink.href !== article) articleLink.href = article;
+  if (!article) articleLink.removeAttribute('href');
 
   const slot = currentFrame.time.date + ':' + currentFrame.time.slot;
   if (slot !== guideSlot) {
