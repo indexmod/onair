@@ -380,11 +380,12 @@
       "start": 0
     },
     {
-      "topic": "Street Style Ep.207",
-      "author": "Dev Moore",
-      "url": "https://www.youtube.com/watch?v=-Dhvjnxjeow",
-      "article": "https://indexmod.press/dev-moore",
-      "start": 0
+      "topic": "Africa Fashion Almanac: Lagos to Dakar",
+      "author": "Indexmod Radio",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/0b1df56c6cee254847b956b0234ab524a1f1d1e7/docs/assets/air-tests/2026-12-10-africa-fashion-almanac.mp3",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/0b1df56c6cee254847b956b0234ab524a1f1d1e7/docs/assets/air-tests/2026-12-10-africa-fashion-almanac.mp3",
+      "start": 0,
+      "sourceMinutes": 28
     },
     {
       "topic": "Designs for Touch",
@@ -439,5 +440,5 @@
       "article": ""
     }
   ],
-  "updatedAt": "2026-12-07T12:37:59.246Z"
+  "updatedAt": "2026-12-10T17:19:09.060Z"
 }
