@@ -322,7 +322,13 @@ function update(timestamp = Date.now(), seek = false, gesture = false) {
     if (source?.videoId) youtube.prepare();
     if (isHls(source?.url) && !nativeHls) prepareHls().catch(() => {});
   }
-  if (clockLabel.textContent !== frame.time.text) clockLabel.textContent = frame.time.text;
+  const isUtc = schedule.timezone === 'UTC';
+  const displayTime = frame.time.text + (isUtc ? ' UTC' : '');
+  if (clockLabel.textContent !== displayTime) {
+    clockLabel.textContent = displayTime;
+    clockLabel.dateTime = isUtc ? new Date(timestamp).toISOString() : frame.time.text;
+    clockLabel.setAttribute('aria-label', 'Station time: ' + displayTime);
+  }
   if (remainingLabel.textContent !== frame.remaining) remainingLabel.textContent = frame.remaining;
   mercury.style.left = (2 + 96 * frame.progress) + '%';
   if (changed || seek || gesture) applyMedia(seek, gesture);

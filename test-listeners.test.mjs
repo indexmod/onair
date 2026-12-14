@@ -136,6 +136,9 @@ test('foreground native radio renews after waiting without another playing event
     await import('./docs/app.mjs?listener-test');
     await flush();
     assert.equal(doc.getElementById('author').textContent, 'Indexmod On Air');
+    const stationClock = doc.getElementById('clock');
+    assert.equal(stationClock.textContent, '10:02:00 UTC');
+    assert.equal(stationClock.dateTime, '2026-12-14T10:02:00.000Z');
     const click = new Event('click');
     Object.defineProperty(click, 'target', {value: {closest: () => null}});
     doc.dispatchEvent(click);
