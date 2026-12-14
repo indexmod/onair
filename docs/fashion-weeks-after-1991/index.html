@@ -20,16 +20,16 @@
   <style>
     :root{--ink:#111;--muted:#595959;--paper:#fff;--link:#1a73e8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font:1.25rem/1.53 Georgia,"Times New Roman",serif}
-    main{max-width:45rem;margin:clamp(2rem,7vw,5rem) auto;padding:0 clamp(1rem,4vw,2rem) 4rem}
+    body{margin:0;background:var(--paper);color:var(--ink);font:1.3125rem/1.53 Georgia,"Times New Roman",serif}
+    main{max-width:47rem;margin:clamp(2rem,7vw,5rem) auto;padding:0 clamp(1rem,4vw,2rem) 4rem}
     h1,h2{font-weight:normal;line-height:1.2}
-    h1{font-size:clamp(2.15rem,6.6vw,3rem);margin:.55rem 0 .45rem}
-    h2{font-size:clamp(1.65rem,5vw,2rem);margin:2.4rem 0 .8rem}
+    h1{font-size:clamp(2.28rem,7vw,3.2rem);margin:.55rem 0 .45rem}
+    h2{font-size:clamp(1.75rem,5vw,2.1rem);margin:2.4rem 0 .8rem}
     p{margin:0 0 1rem}
-    .service,.actions,table{font:500 .84rem/1.65 var(--mono);font-variant-numeric:tabular-nums}
+    .service,.actions,table{font:500 .94rem/1.65 var(--mono);font-variant-numeric:tabular-nums}
     .service{color:var(--muted)}
     a,button{color:var(--link);font-weight:600;text-decoration:none}
-    button{font:600 .79rem/1.65 var(--mono);background:none;border:0;padding:.3rem 0;cursor:pointer}
+    button{font:600 .875rem/1.65 var(--mono);background:none;border:0;padding:.3rem 0;cursor:pointer}
     a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
     figure{margin:.8rem 0 2.2rem}
     picture,img{display:block;width:100%;height:auto}
@@ -37,9 +37,10 @@
     .actions{display:flex;flex-wrap:wrap;gap:.45rem 1.65rem;margin:1.3rem 0}
     table{width:100%;border-collapse:collapse}
     th,td{border-bottom:1px solid #e8e8e8;text-align:left;vertical-align:top;padding:.45rem .45rem .45rem 0}
-    td time{white-space:nowrap;display:inline-block}
+    td time{white-space:nowrap}
+    .slot-times{display:grid;grid-template-columns:repeat(4,max-content);gap:.12rem clamp(.56rem,2.8vw,1.35rem)}
     .note{margin:.75rem 0 0}
-    @media(max-width:390px){table{font-size:.77rem}td{padding-right:0}}
+    @media(max-width:460px){.slot-times{grid-template-columns:repeat(2,max-content);column-gap:1rem}td{padding-right:0}}
   </style>
 </head>
 <body>
@@ -64,9 +65,9 @@
     <table aria-label="Daily broadcast times by city">
       <thead><tr><th scope="col">City</th><th scope="col">Local time</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Moscow</th><td data-zone="Europe/Moscow">03:30 / 09:30 / 15:30 / 21:30</td></tr>
         <tr><th scope="row">Tokyo</th><td data-zone="Asia/Tokyo">03:30 / 09:30 / 15:30 / 21:30</td></tr>
         <tr><th scope="row">Shanghai</th><td data-zone="Asia/Shanghai">02:30 / 08:30 / 14:30 / 20:30</td></tr>
+        <tr><th scope="row">Moscow</th><td data-zone="Europe/Moscow">03:30 / 09:30 / 15:30 / 21:30</td></tr>
         <tr><th scope="row">Berlin</th><td data-zone="Europe/Berlin">01:30 / 07:30 / 13:30 / 19:30</td></tr>
         <tr><th scope="row">London</th><td data-zone="Europe/London">00:30 / 06:30 / 12:30 / 18:30</td></tr>
         <tr><th scope="row">New York</th><td data-zone="America/New_York">01:30 / 07:30 / 13:30 / 19:30</td></tr>
@@ -94,13 +95,14 @@
     for (const cell of document.querySelectorAll('[data-zone]')) {
       const format = new Intl.DateTimeFormat('en-GB', { timeZone:cell.dataset.zone, hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
       const local = starts.map(time => format.format(time)).sort();
-      cell.replaceChildren();
-      local.forEach((value,i) => {
-        if (i) cell.append(' / ');
+      const grid = document.createElement('span');
+      grid.className = 'slot-times';
+      for (const value of local) {
         const item = document.createElement('time');
         item.dateTime = item.textContent = value;
-        cell.append(item);
-      });
+        grid.append(item);
+      }
+      cell.replaceChildren(grid);
     }
     document.getElementById('zone-note').textContent = 'Local times follow seasonal clock changes. UTC times stay fixed year-round.';
   </script>
