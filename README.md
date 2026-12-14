@@ -12,7 +12,7 @@ GitHub Pages publishes the `main` branch from `/docs`. Click the top-right corne
 
 The [editor](https://raw.githubusercontent.com/indexmod/onair/main/docs/admin/index.html) can also open a downloaded schedule offline.
 
-The list uses Europe/Moscow station time, independent of the listener’s display timezone. Existing hourly schedules load as two half-hour slots per hour, with the second starting 30 minutes into the original source. Open public pages check the current JSON on GitHub every 20 seconds. A save also sends an immediate refresh signal to other radio tabs in the same browser.
+The public clock, guide and schedule editor use one shared UTC schedule, independent of any listener’s device timezone. The former Moscow schedule was shifted by six half-hour slots so that every broadcast retained its actual start instant. Existing hourly schedules load as two half-hour slots per hour, with the second starting 30 minutes into the original source. Open public pages check the current JSON on GitHub every 20 seconds. A save also sends an immediate refresh signal to other radio tabs in the same browser.
 
 ## Playback
 

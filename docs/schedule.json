@@ -1,5 +1,5 @@
 {
-  "timezone": "Europe/Moscow",
+  "timezone": "UTC",
   "fallback": {
     "url": "https://raw.githubusercontent.com/indexmod/air/main/assets/audio/hours/05.mp3",
     "topic": "Free Music Archive Vol. 1",
@@ -12,60 +12,6 @@
     "assets/onair-jingle-b.m4a"
   ],
   "slots": [
-    {
-      "topic": "Tiny Living",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131009/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100920261113001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
-    },
-    {
-      "topic": "Design Hunting in Yamaguchi",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131007/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100720261016001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
-    },
-    {
-      "topic": "The New Era of Japanese Modern Design",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131002/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100220261009001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
-    },
-    {
-      "topic": "Design Hunting in Kagawa",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131008/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100820261106001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
-    },
-    {
-      "topic": "Design Hunting in Aichi",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131005/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100520260925001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
-    },
-    {
-      "topic": "Bringing Dolls to Life",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101072/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210107220260724001/master_nocc.m3u8",
-      "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
-    },
     {
       "topic": "Guruguru Designs",
       "author": "NHK World-Japan",
@@ -440,7 +386,61 @@
       "start": 0,
       "sourceMinutes": 28,
       "article": ""
+    },
+    {
+      "topic": "Tiny Living",
+      "author": "NHK World-Japan",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131009/",
+      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100920261113001/master_nocc.m3u8",
+      "start": 0,
+      "sourceMinutes": 28,
+      "article": ""
+    },
+    {
+      "topic": "Design Hunting in Yamaguchi",
+      "author": "NHK World-Japan",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131007/",
+      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100720261016001/master_nocc.m3u8",
+      "start": 0,
+      "sourceMinutes": 28,
+      "article": ""
+    },
+    {
+      "topic": "The New Era of Japanese Modern Design",
+      "author": "NHK World-Japan",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131002/",
+      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100220261009001/master_nocc.m3u8",
+      "start": 0,
+      "sourceMinutes": 28,
+      "article": ""
+    },
+    {
+      "topic": "Design Hunting in Kagawa",
+      "author": "NHK World-Japan",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131008/",
+      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100820261106001/master_nocc.m3u8",
+      "start": 0,
+      "sourceMinutes": 28,
+      "article": ""
+    },
+    {
+      "topic": "Design Hunting in Aichi",
+      "author": "NHK World-Japan",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131005/",
+      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100520260925001/master_nocc.m3u8",
+      "start": 0,
+      "sourceMinutes": 28,
+      "article": ""
+    },
+    {
+      "topic": "Bringing Dolls to Life",
+      "author": "NHK World-Japan",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101072/",
+      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210107220260724001/master_nocc.m3u8",
+      "start": 0,
+      "sourceMinutes": 28,
+      "article": ""
     }
   ],
-  "updatedAt": "2026-12-14T20:09:06.871Z"
+  "updatedAt": "2026-12-14T20:16:11.854Z"
 }

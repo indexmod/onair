@@ -29,7 +29,7 @@
 </head>
 <body>
   <header>
-    <h1>Schedule</h1>
+    <h1>Schedule<span id="schedule-timezone"></span></h1>
     <a href="https://onair.indexmod.press/" target="onair-live" rel="noopener">On air</a>
   </header>
   <p id="status" role="status"></p>
@@ -186,6 +186,7 @@ function load(value) {
     throw Error('Invalid schedule.');
   }
   clock = makeClock(schedule.timezone);
+  find('schedule-timezone').textContent = ' (' + schedule.timezone.replace(/_/g, ' ') + ')';
   render();
 }
 

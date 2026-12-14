@@ -12,7 +12,7 @@ schedule.slots[2] = {topic: 'Direct audio', url: 'https://example.net/show.m4a',
 schedule.slots[22] = {topic: 'Design talk', url: 'https://www.youtube.com/watch?v=TehMKdX8t-c', start: 5};
 schedule.slots[23] = {topic: 'Design documentary', url: 'https://www3.nhk.or.jp/nhkworld/en/shows/5131002/', start: 0};
 const clock = clockIn(schedule.timezone);
-const base = Date.parse('2026-12-07T08:00:00Z');
+const base = Date.parse('2026-12-07T11:00:00Z');
 const at = seconds => frameAt(schedule, clock, base + seconds * 1000);
 
 test('the published lineup has 48 half-hour slots', () => {
@@ -79,7 +79,7 @@ test('each half-hour uses four independent 30-second jingle segments', () => {
 });
 
 test('the 48-entry guide rotates across midnight in half-hour steps', () => {
-  const start = Date.parse('2026-12-07T20:50:00Z');
+  const start = Date.parse('2026-12-07T23:50:00Z');
   const guide = age => guideAt(schedule, clock, start + age, start);
   assert.equal(guide(0).prefix, 'Now');
   assert.equal(guide(0).time, '23:30');
@@ -88,8 +88,8 @@ test('the 48-entry guide rotates across midnight in half-hour steps', () => {
   assert.equal(guide(8000).prefix, 'Later');
   assert.equal(guide(8000).time, '00:30');
   assert.deepEqual(guide(192000), guide(0));
-  const before = frameAt(schedule, clock, Date.parse('2026-12-07T20:59:59.999Z'));
-  const after = frameAt(schedule, clock, Date.parse('2026-12-07T21:00:00Z'));
+  const before = frameAt(schedule, clock, Date.parse('2026-12-07T23:59:59.999Z'));
+  const after = frameAt(schedule, clock, Date.parse('2026-12-08T00:00:00Z'));
   assert.equal(before.jingleIndex, 3);
   assert.equal(after.time.date, '2026-12-08');
   assert.equal(after.time.slot, 0);
@@ -111,7 +111,7 @@ test('the guide links only to a program’s optional Indexmod article', () => {
 test('playback selects YouTube clips and uses reserve music only for empty sources', () => {
   const youtube = at(200);
   const externalPage = at(1800);
-  const direct = frameAt(schedule, clock, Date.parse('2026-12-06T22:01:00Z'));
+  const direct = frameAt(schedule, clock, Date.parse('2026-12-07T01:01:00Z'));
   assert.deepEqual(mediaAt(youtube, schedule.fallback), {videoId: 'TehMKdX8t-c', start: 205});
   assert.deepEqual(mediaAt({...youtube, url: 'https://youtu.be/TehMKdX8t-c?t=33'}, schedule.fallback),
     {videoId: 'TehMKdX8t-c', start: 205});
@@ -126,4 +126,31 @@ test('playback selects YouTube clips and uses reserve music only for empty sourc
   assert.ok(isHls(stream));
   assert.deepEqual(mediaAt({...externalPage, current: {...externalPage.current, audio: stream}}, schedule.fallback),
     {url: stream, start: 0});
+});
+
+test('the published UTC schedule carries the four original documentary start instants', () => {
+  assert.equal(publishedSchedule.timezone, 'UTC');
+  const times = publishedSchedule.slots.flatMap(({topic}, index) =>
+    topic === 'Fashion Weeks After 1991' ? [index] : []);
+  assert.deepEqual(times, [1, 13, 25, 37]);
+});
+
+test('rotating Moscow slots left six preserves program media and jingles at real-world instants', () => {
+  const moscow = {...schedule, timezone: 'Europe/Moscow'};
+  const utc = {...moscow, timezone: 'UTC', slots: moscow.slots.slice(6).concat(moscow.slots.slice(0, 6))};
+  const moscowClock = clockIn(moscow.timezone);
+  const utcClock = clockIn(utc.timezone);
+  // Start before Moscow's midnight and exercise all UTC slots, including the UTC day rollover.
+  const day = Date.parse('2026-12-14T20:30:00Z');
+  for (let slot = 0; slot < 49; slot++) {
+    for (const second of [0, 1, 1679, 1680, 1710, 1740, 1770, 1799.999]) {
+      const now = day + (slot * 1800 + second) * 1000;
+      const before = frameAt(moscow, moscowClock, now);
+      const after = frameAt(utc, utcClock, now);
+      for (const field of ['current', 'next', 'kind', 'url', 'start', 'jingleIndex', 'endsAt', 'key', 'remaining', 'progress']) {
+        assert.deepEqual(after[field], before[field], field + ' at ' + new Date(now).toISOString());
+      }
+      assert.deepEqual(mediaAt(after, utc.fallback), mediaAt(before, moscow.fallback));
+    }
+  }
 });
