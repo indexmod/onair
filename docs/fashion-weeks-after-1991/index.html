@@ -4,58 +4,105 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fashion Weeks After 1991 — Indexmod On Air</title>
-  <meta name="description" content="An original 28-minute programme. Daily at 03:30, 09:30, 15:30 and 21:30 Moscow time (UTC+3).">
+  <meta name="description" content="A 28-minute Indexmod On Air documentary. Daily at 00:30, 06:30, 12:30 and 18:30 UTC.">
   <link rel="canonical" href="https://onair.indexmod.press/fashion-weeks-after-1991/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Indexmod On Air">
   <meta property="og:url" content="https://onair.indexmod.press/fashion-weeks-after-1991/">
   <meta property="og:title" content="Fashion Weeks After 1991 — Indexmod On Air">
-  <meta property="og:description" content="An original 28-minute programme. Daily repeats every six hours: 03:30, 09:30, 15:30 and 21:30 Moscow time (UTC+3).">
-  <meta property="og:image" content="https://onair.indexmod.press/fashion-weeks-after-1991/banner.gif">
-  <meta property="og:image:type" content="image/gif">
-  <meta property="og:image:width" content="551">
-  <meta property="og:image:height" content="463">
-  <meta property="og:image:alt" content="Fashion Weeks After 1991, Indexmod On Air">
-  <meta property="og:image" content="https://onair.indexmod.press/fashion-weeks-after-1991/banner.jpg">
+  <meta property="og:description" content="A 28-minute radio documentary. Every six hours: 00:30, 06:30, 12:30 and 18:30 UTC.">
+  <meta property="og:image" content="https://onair.indexmod.press/fashion-weeks-after-1991/progress.jpg">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="551">
-  <meta property="og:image:height" content="463">
+  <meta property="og:image:width" content="720">
+  <meta property="og:image:height" content="378">
+  <meta property="og:image:alt" content="A black progress dot inside the grey Indexmod On Air sphere">
   <style>
-    body{margin:0;background:#fff;color:#121212;font:1rem/1.55 system-ui,sans-serif}
-    main{max-width:39rem;margin:2.5rem auto;padding:0 1.15rem 2rem}
-    img{display:block;width:min(100%,551px);height:auto}
-    h1{font-size:clamp(1.75rem,6vw,2.7rem);line-height:1.04}
-    a{color:inherit;text-underline-offset:.2em}
-    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-    th,td{padding:.32rem 0;text-align:left;border-bottom:1px solid #e8e8e8}
-    caption{text-align:left;margin-bottom:.4rem;font-weight:600}
+    :root{--ink:#111;--muted:#595959;--paper:#fff;--link:#1a73e8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:1.25rem/1.53 Georgia,"Times New Roman",serif}
+    main{max-width:45rem;margin:clamp(2rem,7vw,5rem) auto;padding:0 clamp(1rem,4vw,2rem) 4rem}
+    h1,h2{font-weight:normal;line-height:1.2}
+    h1{font-size:clamp(2.15rem,6.6vw,3rem);margin:.55rem 0 .45rem}
+    h2{font-size:clamp(1.65rem,5vw,2rem);margin:2.4rem 0 .8rem}
+    p{margin:0 0 1rem}
+    .service,.actions,table{font:500 .84rem/1.65 var(--mono);font-variant-numeric:tabular-nums}
+    .service{color:var(--muted)}
+    a,button{color:var(--link);font-weight:600;text-decoration:none}
+    button{font:600 .79rem/1.65 var(--mono);background:none;border:0;padding:.3rem 0;cursor:pointer}
+    a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+    figure{margin:.8rem 0 2.2rem}
+    picture,img{display:block;width:100%;height:auto}
+    figcaption{text-align:right}
+    .actions{display:flex;flex-wrap:wrap;gap:.45rem 1.65rem;margin:1.3rem 0}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #e8e8e8;text-align:left;vertical-align:top;padding:.45rem .45rem .45rem 0}
+    td time{white-space:nowrap;display:inline-block}
+    .note{margin:.75rem 0 0}
+    @media(max-width:390px){table{font-size:.77rem}td{padding-right:0}}
   </style>
 </head>
 <body>
   <main>
-    <a href="/">● Indexmod On Air</a>
+    <p class="service"><a href="/">● Indexmod On Air</a> / Programme</p>
     <h1>Fashion Weeks After 1991</h1>
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="banner.jpg">
-      <img src="banner.gif" width="551" height="463" alt="Animated Indexmod On Air banner for Fashion Weeks After 1991">
-    </picture>
-    <p>A 28-minute radio documentary on the history of fashion weeks across the post-Soviet world. On Air follows one shared schedule, set to Moscow time (UTC+3).</p>
-    <p><a href="/">Listen on Indexmod On Air</a> · <a href="https://indexmod.press/post-soviet-fashion-weeks">Read the Indexmod article</a></p>
-    <table>
-      <caption>Daily broadcasts every six hours · December local times</caption>
-      <thead><tr><th scope="col">City</th><th scope="col">Start times</th></tr></thead>
+    <p class="service">Radio documentary · 28 min</p>
+    <figure>
+      <picture id="progress-art">
+        <source media="(prefers-reduced-motion: reduce)" srcset="progress.jpg">
+        <img src="progress.gif" width="720" height="378" alt="The black progress dot travels through the grey On Air sphere.">
+      </picture>
+      <figcaption class="service"><button type="button" id="motion" hidden>Pause animation</button></figcaption>
+    </figure>
+    <p>A history of fashion weeks across the post-Soviet world, from the Soviet fashion-house system to independent runway platforms in Kyiv, Riga, Tbilisi and Yerevan.</p>
+    <nav class="actions" aria-label="Programme links">
+      <a href="/">Listen on Indexmod On Air</a>
+      <a href="https://indexmod.press/post-soviet-fashion-weeks">Read the Indexmod article</a>
+    </nav>
+    <h2>Broadcast times</h2>
+    <p class="service">Every six hours · 00:30 / 06:30 / 12:30 / 18:30 UTC</p>
+    <table aria-label="Daily broadcast times by city">
+      <thead><tr><th scope="col">City</th><th scope="col">Local time</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Moscow</th><td>03:30 · 09:30 · 15:30 · 21:30</td></tr>
-        <tr><th scope="row">Tokyo</th><td>03:30 · 09:30 · 15:30 · 21:30</td></tr>
-        <tr><th scope="row">Shanghai</th><td>02:30 · 08:30 · 14:30 · 20:30</td></tr>
-        <tr><th scope="row">Berlin</th><td>01:30 · 07:30 · 13:30 · 19:30</td></tr>
-        <tr><th scope="row">London</th><td>00:30 · 06:30 · 12:30 · 18:30</td></tr>
-        <tr><th scope="row">New York</th><td>01:30 · 07:30 · 13:30 · 19:30</td></tr>
-        <tr><th scope="row">Los Angeles</th><td>04:30 · 10:30 · 16:30 · 22:30</td></tr>
+        <tr><th scope="row">Moscow</th><td data-zone="Europe/Moscow">03:30 / 09:30 / 15:30 / 21:30</td></tr>
+        <tr><th scope="row">Tokyo</th><td data-zone="Asia/Tokyo">03:30 / 09:30 / 15:30 / 21:30</td></tr>
+        <tr><th scope="row">Shanghai</th><td data-zone="Asia/Shanghai">02:30 / 08:30 / 14:30 / 20:30</td></tr>
+        <tr><th scope="row">Berlin</th><td data-zone="Europe/Berlin">01:30 / 07:30 / 13:30 / 19:30</td></tr>
+        <tr><th scope="row">London</th><td data-zone="Europe/London">00:30 / 06:30 / 12:30 / 18:30</td></tr>
+        <tr><th scope="row">New York</th><td data-zone="America/New_York">01:30 / 07:30 / 13:30 / 19:30</td></tr>
+        <tr><th scope="row">Los Angeles</th><td data-zone="America/Los_Angeles">04:30 / 10:30 / 16:30 / 22:30</td></tr>
       </tbody>
     </table>
-    <p>Local times in Europe and the US shift when daylight saving time begins. Moscow times stay the same.</p>
+    <p class="service note" id="zone-note">December local times. UTC times stay fixed year-round.</p>
   </main>
+  <script>
+    const progress = document.querySelector('#progress-art img');
+    const motion = document.getElementById('motion');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = false;
+    function syncMotion() {
+      motion.hidden = reduceMotion.matches;
+      progress.src = paused ? 'progress.jpg' : 'progress.gif';
+      motion.textContent = paused ? 'Play animation' : 'Pause animation';
+    }
+    motion.addEventListener('click', () => { paused = !paused; syncMotion(); });
+    reduceMotion.addEventListener?.('change', syncMotion);
+    syncMotion();
+
+    const now = new Date();
+    const starts = [0,6,12,18].map(hour => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, 30)));
+    for (const cell of document.querySelectorAll('[data-zone]')) {
+      const format = new Intl.DateTimeFormat('en-GB', { timeZone:cell.dataset.zone, hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+      const local = starts.map(time => format.format(time)).sort();
+      cell.replaceChildren();
+      local.forEach((value,i) => {
+        if (i) cell.append(' / ');
+        const item = document.createElement('time');
+        item.dateTime = item.textContent = value;
+        cell.append(item);
+      });
+    }
+    document.getElementById('zone-note').textContent = 'Local times follow seasonal clock changes. UTC times stay fixed year-round.';
+  </script>
 </body>
 </html>
