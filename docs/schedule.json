@@ -76,13 +76,13 @@
       "article": ""
     },
     {
-      "topic": "Shaping Memories",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131006/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100620261002001/master_nocc.m3u8",
+      "topic": "Fashion Weeks After 1991",
+      "author": "Indexmod Radio",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/e64917bc268acf86655aeea45efcc8852292a71b/docs/assets/air-audio/fashion-weeks-after-1991.mp3",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/e64917bc268acf86655aeea45efcc8852292a71b/docs/assets/air-audio/fashion-weeks-after-1991.mp3",
+      "article": "https://indexmod.press/post-soviet-fashion-weeks",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "Vanishing Tools",
@@ -184,13 +184,13 @@
       "article": ""
     },
     {
-      "topic": "Parody",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101066/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210106620260529001/master_nocc.m3u8",
+      "topic": "Fashion Weeks After 1991",
+      "author": "Indexmod Radio",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/e64917bc268acf86655aeea45efcc8852292a71b/docs/assets/air-audio/fashion-weeks-after-1991.mp3",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/e64917bc268acf86655aeea45efcc8852292a71b/docs/assets/air-audio/fashion-weeks-after-1991.mp3",
+      "article": "https://indexmod.press/post-soviet-fashion-weeks",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "Design Hunting in Aichi",
@@ -292,13 +292,13 @@
       "article": ""
     },
     {
-      "topic": "Cleaning",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101059/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210105920260116001/master_nocc.m3u8",
+      "topic": "Fashion Weeks After 1991",
+      "author": "Indexmod Radio",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/e64917bc268acf86655aeea45efcc8852292a71b/docs/assets/air-audio/fashion-weeks-after-1991.mp3",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/e64917bc268acf86655aeea45efcc8852292a71b/docs/assets/air-audio/fashion-weeks-after-1991.mp3",
+      "article": "https://indexmod.press/post-soviet-fashion-weeks",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "Tiny Living",
@@ -442,5 +442,5 @@
       "article": ""
     }
   ],
-  "updatedAt": "2026-12-12T22:39:56.496Z"
+  "updatedAt": "2026-12-14T20:09:06.871Z"
 }
