@@ -72,7 +72,7 @@ test('native playback recovery requires observed progress, not a pause, seek or 
   }
 });
 
-test('foreground native radio renews after waiting without another playing event', async () => {
+test('native radio retries on the sphere and renews only after playback resumes', async () => {
   class Element extends EventTarget {
     style = {};
     textContent = '';
@@ -91,10 +91,19 @@ test('foreground native radio renews after waiting without another playing event
   form.elements = {namedItem: () => new Element()};
   form.querySelector = () => new Element();
   const stream = doc.getElementById('stream');
+  const audio = doc.getElementById('audio');
+  let fallbackPlays = 0;
+  Object.assign(audio, {
+    readyState: 0, currentTime: 0,
+    play() { fallbackPlays++; return Promise.resolve(); },
+    pause() {},
+  });
+  stream.load = () => {};
+  let playCalls = 0;
   Object.assign(stream, {
     canPlayType: () => 'maybe', readyState: 0, currentTime: 0,
     paused: true, ended: false, seeking: false,
-    play() { this.paused = false; return Promise.resolve(); },
+    play() { playCalls++; this.paused = false; return Promise.resolve(); },
     pause() { this.paused = true; },
   });
   const window = new EventTarget();
@@ -139,11 +148,18 @@ test('foreground native radio renews after waiting without another playing event
     const stationClock = doc.getElementById('clock');
     assert.equal(stationClock.textContent, '10:02:00 UTC');
     assert.equal(stationClock.dateTime, '2026-12-14T10:02:00.000Z');
-    const click = new Event('click');
-    Object.defineProperty(click, 'target', {value: {closest: () => null}});
-    doc.dispatchEvent(click);
+    function tap(sphere = false) {
+      const click = new Event('click');
+      const target = {closest: selector => sphere && selector === '#sound' ? target : null};
+      Object.defineProperty(click, 'target', {value: target});
+      doc.dispatchEvent(click);
+    }
+    tap();
     await flush();
     assert.deepEqual(posts, [true]);
+    assert.equal(playCalls, 1, 'initial tap anywhere still enables playback');
+    tap(true);
+    assert.equal(playCalls, 1, 'tapping the sphere does not interrupt playback');
 
     stream.currentTime = 10;
     stream.ontimeupdate();
@@ -155,13 +171,34 @@ test('foreground native radio renews after waiting without another playing event
     await flush();
     assert.deepEqual(posts, [true, false]);
 
+    tap();
+    assert.equal(playCalls, 1, 'a stray page tap does not retry stalled sound');
+    tap(true);
+    assert.equal(playCalls, 2, 'the sphere explicitly retries while waiting');
     stream.ontimeupdate();
     await flush();
-    assert.deepEqual(posts, [true, false], 'unchanged media time stays inactive');
+    assert.deepEqual(posts, [true, false], 'a retry with unchanged media time stays inactive');
     stream.currentTime = 11;
     stream.ontimeupdate();
     await flush();
     assert.deepEqual(posts, [true, false, true], 'time progressed without a playing event');
+    stream.paused = true;
+    stream.onpause();
+    tap(true);
+    assert.equal(playCalls, 3, 'the sphere resumes paused media');
+    stream.ended = true;
+    stream.onended();
+    tap(true);
+    assert.equal(playCalls, 4, 'the sphere also retries ended media');
+    stream.onerror();
+    await flush();
+    assert.equal(fallbackPlays, 1, 'source failure goes to the existing reserve');
+    audio.onerror();
+    assert.equal(doc.getElementById('status').textContent, 'Audio unavailable.');
+    tap(true);
+    await flush();
+    assert.equal(fallbackPlays, 2, 'the sphere rebuilds a failed source');
+    assert.equal(doc.getElementById('status').hidden, true);
   } finally {
     Date.now = now;
     for (const [key, descriptor] of old) {

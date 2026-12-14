@@ -211,12 +211,21 @@ function applyMedia(seek = false, gesture = false) {
     return;
   }
   const key = currentFrame.key + ':' + (source.videoId || source.url);
-  if (activeMedia?.key === key && !(gesture && activeMedia.failed)) {
-    if (seek && activeMedia.playing) {
-      if (source.videoId) youtube.sync(source.start);
-      else if (Math.abs(activeMedia.player.currentTime - source.start) > 3) activeMedia.setPosition();
+  if (activeMedia?.key === key) {
+    const {failed, playing, player} = activeMedia;
+    const retry = gesture && (failed || !playing || player?.paused || player?.ended);
+    if (retry && !failed && player) {
+      if (player.paused || player.ended) activeMedia.setPosition();
+      activeMedia.play(false);
+      return;
     }
-    return;
+    if (!retry) {
+      if (seek && playing) {
+        if (source.videoId) youtube.sync(source.start);
+        else if (Math.abs(player.currentTime - source.start) > 3) activeMedia.setPosition();
+      }
+      return;
+    }
   }
 
   stopPlayback();
@@ -233,7 +242,7 @@ function applyMedia(seek = false, gesture = false) {
 
   const hls = isHls(source.url);
   const player = hls ? stream : audio;
-  const attempt = {key, source, player, playing: false, setPosition};
+  const attempt = {key, source, player, playing: false, setPosition, play};
   activeMedia = attempt;
   player.loop = Boolean(source.program);
 
@@ -253,9 +262,12 @@ function applyMedia(seek = false, gesture = false) {
     } catch {}
   }
 
-  function play() {
+  function play(confirm = true) {
     if (activeMedia !== attempt || attempt.failed) return;
-    player.play()?.then(() => started(attempt)).catch(error => {
+    player.play()?.then(() => {
+      // A retry can resolve while a native player is still waiting for data.
+      if (confirm) started(attempt);
+    }).catch(error => {
       if (activeMedia !== attempt || attempt.failed || error.name === 'AbortError') return;
       if (error.name === 'NotAllowedError') requireAudioGesture();
       else failed(attempt);
@@ -356,6 +368,7 @@ async function refresh(commit) {
 
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.target.closest('a, form')) return;
+  if (audioEnabled && !event.target.closest('#sound')) return;
   audioEnabled = true;
   update(Date.now(), false, true);
 });

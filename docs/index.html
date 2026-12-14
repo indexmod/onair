@@ -24,15 +24,15 @@
   <meta name="twitter:description" content="Indexmod On Air: radio for fashion, design, and art.">
   <meta name="twitter:image" content="https://onair.indexmod.press/assets/onair-preview.png?v=2">
   <meta name="twitter:image:alt" content="A grey sphere on white above the words Indexmod On Air">
-  <link rel="stylesheet" href="./styles.css?v=10">
-  <script type="module" src="./app.mjs?v=15"></script>
+  <link rel="stylesheet" href="./styles.css?v=11">
+  <script type="module" src="./app.mjs?v=16"></script>
 </head>
 <body data-awaiting-audio>
   <a class="admin-corner" href="./admin/" aria-label="Schedule administration"></a>
   <main>
     <section class="air" aria-label="Indexmod On Air">
       <time class="clock" id="clock" aria-label="Station time">--:--:--</time>
-      <button class="sphere" id="sound" type="button" aria-label="Enable audio">
+      <button class="sphere" id="sound" type="button" aria-label="Enable audio" aria-describedby="audio-help">
         <span class="breath" aria-hidden="true">
           <span class="shell"><canvas id="surface" width="288" height="288"></canvas></span>
           <span class="mercury" id="mercury"></span>
@@ -56,7 +56,10 @@
           <span class="hello-status" id="hello-status" role="status" hidden></span>
         </form>
       </div>
-      <p class="status" id="status" role="status" hidden></p>
+      <div class="audio-footer">
+        <p class="status" id="status" role="status" hidden></p>
+        <p class="audio-help" id="audio-help">No sound? Tap the sphere.</p>
+      </div>
     </section>
   </main>
   <audio id="audio" preload="none" playsinline></audio>

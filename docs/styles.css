@@ -11,13 +11,14 @@ body[data-awaiting-audio] .air { cursor: pointer; }
 button { font: inherit; color: inherit; }
 button:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 .air {
+  --air-padding: clamp(24px, 6vh, 72px);
   display: grid;
   justify-items: center;
   align-content: center;
   gap: clamp(9px, 2.5vh, 30px);
   min-height: 100vh;
   min-height: 100svh;
-  padding: clamp(24px, 6vh, 72px) 20px;
+  padding: var(--air-padding) 20px max(var(--air-padding), calc(54px + env(safe-area-inset-bottom, 0px)));
   position: relative;
   text-align: center;
 }
@@ -74,7 +75,14 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
 .article-space a { display: block; width: 12px; height: 12px; border-radius: 50%; background: #000; }
 .article-space a[hidden] { display: none; }
 .article-space a:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
-.status { position: absolute; bottom: 8px; margin: 0; font-size: 12px; }
+.audio-footer {
+  position: absolute;
+  inset: auto 20px calc(8px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: 4px;
+}
+.status { margin: 0; font-size: 12px; }
+.audio-help { margin: 0; color: #666; font-size: 11px; }
 .admin-corner {
   position: fixed;
   inset: 0 0 auto auto;
@@ -84,7 +92,7 @@ h1 { margin: 0; font-size: clamp(18px, 3.35vw, 45px); font-weight: 500; overflow
 }
 .admin-corner:focus-visible { outline: 1px solid currentColor; outline-offset: -4px; }
 @media (max-height: 430px) {
-  .air { padding-block: 13px; gap: 8px; }
+  .air { --air-padding: 13px; gap: 8px; }
   .sphere { --diameter: max(104px, min(55vw, 34vh)); }
 }
 @media (prefers-reduced-motion: reduce) {
