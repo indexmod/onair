@@ -1,7 +1,7 @@
 import {articlePage, clockIn, frameAt, guideAt, guidePeriod, isHls, mediaAt} from './schedule.mjs?v=5';
 import {createYouTubePlayer} from './youtube.mjs?v=10';
 import {readLiveSchedule, refreshInterval} from './github-schedule.mjs?v=12';
-import {trackListeners} from './listeners.mjs?v=7';
+import {advancingPlayback, trackListeners} from './listeners.mjs?v=8';
 import {shareHello} from './hello.mjs?v=9';
 
 const find = id => document.getElementById(id);
@@ -112,7 +112,7 @@ function renderPrograms(timestamp) {
     const title = youtube.title;
     if (title) program = {...program, topic: title};
   }
-  const credit = program.author || '';
+  const credit = program.author === 'Indexmod Radio' ? 'Indexmod On Air' : program.author || '';
   if (author.textContent !== credit) author.textContent = credit;
   if (topic.textContent !== (program.topic || '—')) topic.textContent = program.topic || '—';
   const article = articlePage(currentFrame.current.article);
@@ -153,6 +153,7 @@ function stopPlayback() {
   player.onpause = null;
   player.onwaiting = null;
   player.onplaying = null;
+  player.ontimeupdate = null;
   player.pause();
   previous.hls?.destroy();
   if (player === stream) {
@@ -263,6 +264,14 @@ function applyMedia(seek = false, gesture = false) {
 
   player.onloadedmetadata = setPosition;
   player.onplaying = () => started(attempt);
+  // Safari can resume native playback after waiting/seek without a new playing event.
+  player.ontimeupdate = () => {
+    if (activeMedia !== attempt || attempt.failed) return;
+    if (!attempt.playing && advancingPlayback(attempt.lastPlaybackTime, player)) {
+      started(attempt);
+    }
+    attempt.lastPlaybackTime = player.seeking ? undefined : player.currentTime;
+  };
   player.onpause = player.onwaiting = player.onended = () => suspended(attempt);
   player.onerror = () => failed(attempt);
   const absolute = new URL(source.url, location.href).href;
