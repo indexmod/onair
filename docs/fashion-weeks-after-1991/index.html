@@ -12,11 +12,11 @@
   <meta property="og:url" content="https://onair.indexmod.press/fashion-weeks-after-1991/">
   <meta property="og:title" content="Fashion Weeks After 1991 — Indexmod On Air">
   <meta property="og:description" content="A 28-minute radio documentary. Every six hours: 00:30, 06:30, 12:30 and 18:30 UTC.">
-  <meta property="og:image" content="https://onair.indexmod.press/fashion-weeks-after-1991/progress.jpg">
+  <meta property="og:image" content="https://onair.indexmod.press/fashion-weeks-after-1991/story-map-preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="720">
-  <meta property="og:image:height" content="378">
-  <meta property="og:image:alt" content="A black progress dot inside the grey Indexmod On Air sphere">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A grey globe with black dots marking 20 cities featured in the Indexmod article">
   <style>
     :root{--ink:#111;--muted:#595959;--paper:#fff;--link:#1a73e8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     *{box-sizing:border-box}
@@ -28,13 +28,10 @@
     p{margin:0 0 1rem}
     .service,.actions,table{font:500 .94rem/1.65 var(--mono);font-variant-numeric:tabular-nums}
     .service{color:var(--muted)}
-    a,button{color:var(--link);font-weight:600;text-decoration:none}
-    button{font:600 .875rem/1.65 var(--mono);background:none;border:0;padding:.3rem 0;cursor:pointer}
-    a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-    figure{margin:.8rem 0 2.2rem}
-    picture,img{display:block;width:100%;height:auto}
-    .story-map{max-width:29rem;margin:1.75rem auto 1.65rem}
-    figcaption{text-align:right}
+    a{color:var(--link);font-weight:600;text-decoration:none}
+    a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+    .story-map{max-width:29rem;margin:.85rem auto 1.55rem}
+    .story-map img{display:block;width:100%;height:auto}
     .actions{display:flex;flex-wrap:wrap;gap:.45rem 1.65rem;margin:1.3rem 0}
     table{width:100%;border-collapse:collapse}
     th,td{border-bottom:1px solid #e8e8e8;text-align:left;vertical-align:top;padding:.45rem .45rem .45rem 0}
@@ -49,21 +46,14 @@
     <p class="service"><a href="/">● Indexmod On Air</a> / Programme</p>
     <h1>Fashion Weeks After 1991</h1>
     <p class="service">Radio documentary · 28 min</p>
-    <figure>
-      <picture id="progress-art">
-        <source media="(prefers-reduced-motion: reduce)" srcset="progress.jpg">
-        <img src="progress.gif" width="720" height="378" alt="The black progress dot travels through the grey On Air sphere.">
-      </picture>
-      <figcaption class="service"><button type="button" id="motion" hidden>Pause animation</button></figcaption>
+    <figure class="story-map" aria-label="Places in the article">
+      <img src="story-map.svg" width="500" height="500" alt="Black dots mark Kyiv, Lviv, Odesa, Riga, Tallinn, Vilnius, Chișinău, Tbilisi, Baku, Yerevan, Almaty, Astana, Bishkek, Ashgabat, Tashkent, Minsk, Moscow, Saint Petersburg, Nizhny Novgorod and Novosibirsk.">
     </figure>
     <p>A history of fashion weeks across the post-Soviet world, from the Soviet fashion-house system to independent runway platforms in Kyiv, Riga, Tbilisi and Yerevan.</p>
     <nav class="actions" aria-label="Programme links">
       <a href="/">Listen on Indexmod On Air</a>
       <a href="https://indexmod.press/post-soviet-fashion-weeks">Read the Indexmod article</a>
     </nav>
-    <figure class="story-map" aria-label="Places in the article">
-      <img src="story-map.svg" width="500" height="500" loading="lazy" decoding="async" alt="Black dots mark Kyiv, Lviv, Odesa, Riga, Tallinn, Vilnius, Chișinău, Tbilisi, Baku, Yerevan, Almaty, Astana, Bishkek, Ashgabat, Tashkent, Minsk, Moscow, Saint Petersburg, Nizhny Novgorod and Novosibirsk.">
-    </figure>
     <h2>Broadcast times</h2>
     <p class="service">Every six hours · 00:30 / 06:30 / 12:30 / 18:30 UTC</p>
     <table aria-label="Daily broadcast times by city">
@@ -81,19 +71,6 @@
     <p class="service note" id="zone-note">December local times. UTC times stay fixed year-round.</p>
   </main>
   <script>
-    const progress = document.querySelector('#progress-art img');
-    const motion = document.getElementById('motion');
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = false;
-    function syncMotion() {
-      motion.hidden = reduceMotion.matches;
-      progress.src = paused ? 'progress.jpg' : 'progress.gif';
-      motion.textContent = paused ? 'Play animation' : 'Pause animation';
-    }
-    motion.addEventListener('click', () => { paused = !paused; syncMotion(); });
-    reduceMotion.addEventListener?.('change', syncMotion);
-    syncMotion();
-
     const now = new Date();
     const starts = [0,6,12,18].map(hour => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, 30)));
     for (const cell of document.querySelectorAll('[data-zone]')) {
