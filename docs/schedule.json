@@ -49,13 +49,13 @@
       "article": ""
     },
     {
-      "topic": "Designs for Touch",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101069/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210106920260619001/master_nocc.m3u8",
+      "topic": "Badu Gili: Ancestral Celebration",
+      "author": "Indexmod Editorial",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "article": "https://indexmod.press/badu-gili-ancestral-celebration",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "A New Look at Shadows",
@@ -157,13 +157,13 @@
       "article": ""
     },
     {
-      "topic": "Guruguru Designs",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131001/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100120260918001/master_nocc.m3u8",
+      "topic": "Badu Gili: Ancestral Celebration",
+      "author": "Indexmod Editorial",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "article": "https://indexmod.press/badu-gili-ancestral-celebration",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "Bodies",
@@ -265,13 +265,13 @@
       "article": ""
     },
     {
-      "topic": "The New Era of Japanese Modern Design",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/5131002/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/513100220261009001/master_nocc.m3u8",
+      "topic": "Badu Gili: Ancestral Celebration",
+      "author": "Indexmod Editorial",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "article": "https://indexmod.press/badu-gili-ancestral-celebration",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "Parody",
@@ -370,13 +370,13 @@
       "article": ""
     },
     {
-      "topic": "Reimagining Analog Design",
-      "author": "NHK World-Japan",
-      "url": "https://www3.nhk.or.jp/nhkworld/en/shows/2101062/",
-      "audio": "https://masterpl.hls.nhkworld.jp/hls/w/210106220260417001/master_nocc.m3u8",
+      "topic": "Badu Gili: Ancestral Celebration",
+      "author": "Indexmod Editorial",
+      "url": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "audio": "https://raw.githubusercontent.com/indexmod/onair/a3275baf20b981952adb1e2775c2c7cb4133fe0f/docs/assets/air-audio/badu-gili-ancestral-celebration.m4a",
+      "article": "https://indexmod.press/badu-gili-ancestral-celebration",
       "start": 0,
-      "sourceMinutes": 28,
-      "article": ""
+      "sourceMinutes": 28
     },
     {
       "topic": "Cleaning",
@@ -442,5 +442,5 @@
       "article": ""
     }
   ],
-  "updatedAt": "2026-12-14T20:36:03.137Z"
+  "updatedAt": "2026-12-15T23:53:08.852Z"
 }
